@@ -1,3 +1,4 @@
+import { SITE_URL, PVMETRICS_PATH } from "./site";
 export type ClimateLocale = "es" | "en";
 
 export type ClaimStatus =
@@ -104,7 +105,7 @@ export const competitionContent = {
       plannedMetadata: "English title, description, canonical and hreflang relationship.",
     },
     {
-      path: "/projects/orbi-PVMetrics",
+      path: PVMETRICS_PATH,
       objective: "Ficha técnica reutilizable del producto.",
       audience: "Technical evaluators and product reviewers.",
       status: "existing",
@@ -146,7 +147,7 @@ export const competitionContent = {
         title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
         description:
           "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar mantenimiento y verificar energía limpia recuperada.",
-        canonical: "https://orbiecosystem.vercel.app/climate-recovery",
+        canonical: `${SITE_URL}/climate-recovery`,
       },
       product: {
         statusLabel: "Competition Edition",
@@ -253,7 +254,7 @@ export const competitionContent = {
         title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
         description:
           "Explainable AI for identifying recoverable photovoltaic losses, prioritizing maintenance and verifying recovered clean energy.",
-        canonical: "https://orbiecosystem.vercel.app/climate-recovery/en",
+        canonical: `${SITE_URL}/climate-recovery/en`,
       },
       product: {
         statusLabel: "Competition Edition",
@@ -354,7 +355,7 @@ export const competitionContent = {
       title: "ORBI Ecosystem SpA",
       description:
         "ORBI Ecosystem SpA desarrolla software, inteligencia artificial y experiencias digitales desde Rancagua, Chile.",
-      canonical: "https://orbiecosystem.vercel.app/",
+      canonical: `${SITE_URL}/`,
     },
     climateRecovery: {
       es: {
@@ -362,11 +363,11 @@ export const competitionContent = {
         title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
         description:
           "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar mantenimiento y verificar energía limpia recuperada.",
-        canonical: "https://orbiecosystem.vercel.app/climate-recovery",
+        canonical: `${SITE_URL}/climate-recovery`,
         alternates: [
-          { hreflang: "es-CL", href: "https://orbiecosystem.vercel.app/climate-recovery" },
-          { hreflang: "en", href: "https://orbiecosystem.vercel.app/climate-recovery/en" },
-          { hreflang: "x-default", href: "https://orbiecosystem.vercel.app/climate-recovery" },
+          { hreflang: "es-CL", href: `${SITE_URL}/climate-recovery` },
+          { hreflang: "en", href: `${SITE_URL}/climate-recovery/en` },
+          { hreflang: "x-default", href: `${SITE_URL}/climate-recovery` },
         ],
       },
       en: {
@@ -374,11 +375,11 @@ export const competitionContent = {
         title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
         description:
           "Explainable AI for identifying recoverable photovoltaic losses, prioritizing maintenance and verifying recovered clean energy.",
-        canonical: "https://orbiecosystem.vercel.app/climate-recovery/en",
+        canonical: `${SITE_URL}/climate-recovery/en`,
         alternates: [
-          { hreflang: "es-CL", href: "https://orbiecosystem.vercel.app/climate-recovery" },
-          { hreflang: "en", href: "https://orbiecosystem.vercel.app/climate-recovery/en" },
-          { hreflang: "x-default", href: "https://orbiecosystem.vercel.app/climate-recovery" },
+          { hreflang: "es-CL", href: `${SITE_URL}/climate-recovery` },
+          { hreflang: "en", href: `${SITE_URL}/climate-recovery/en` },
+          { hreflang: "x-default", href: `${SITE_URL}/climate-recovery` },
         ],
       },
     },
@@ -387,7 +388,7 @@ export const competitionContent = {
       title: "ORBI PVMetrics IA | Technical Product Profile",
       description:
         "Ficha técnica pública de ORBI PVMetrics IA para evaluación técnica, límites de IA y relación con Climate Recovery Edition.",
-      canonical: "https://orbiecosystem.vercel.app/projects/orbi-PVMetrics",
+      canonical: `${SITE_URL}${PVMETRICS_PATH}`,
     },
   },
   claims: [

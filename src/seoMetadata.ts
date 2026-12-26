@@ -1,7 +1,9 @@
 import type { ClimateLocale } from "./content/competition";
 
-const siteUrl = "https://orbiecosystem.vercel.app";
-const siteName = "ORBI Ecosystem SpA";
+import { SITE_URL as siteUrl, SITE_NAME, PVMETRICS_PATH } from "./content/site";
+import { getRoute, routes } from "./content/routes";
+import { games, gamePath } from "./content/games";
+const siteName = SITE_NAME;
 const socialImageStatus = "SOCIAL IMAGE PENDING APPROVAL";
 
 export type SeoRouteMetadata = {
@@ -154,12 +156,12 @@ const routeMetadata = {
     title: "ORBI PVMetrics IA | Technical Product Profile",
     description:
       "Ficha tecnica publica de ORBI PVMetrics IA para evaluacion tecnica, limites de IA y relacion con Climate Recovery Edition.",
-    canonical: `${siteUrl}/projects/orbi-PVMetrics`,
+    canonical: `${siteUrl}${PVMETRICS_PATH}`,
     ...createSocialMetadata({
       title: "ORBI PVMetrics IA | Technical Product Profile",
       description:
         "Ficha tecnica publica de ORBI PVMetrics IA para evaluacion tecnica, limites de IA y relacion con Climate Recovery Edition.",
-      url: `${siteUrl}/projects/orbi-PVMetrics`,
+      url: `${siteUrl}${PVMETRICS_PATH}`,
     }),
     structuredData: [
       {
@@ -186,11 +188,31 @@ export function getSeoRouteMetadata(route: "home" | "climateRecovery" | "PVMetri
   return routeMetadata[route];
 }
 
-export const seoPublicRoutes = [
-  `${siteUrl}/`,
-  `${siteUrl}/climate-recovery`,
-  `${siteUrl}/climate-recovery/en`,
-  `${siteUrl}/projects/orbi-PVMetrics`,
-] as const;
-
+export function getPathMetadata(path: string): SeoRouteMetadata {
+  const route = getRoute(path);
+  if (route.path === "/") return getSeoRouteMetadata("home");
+  if (route.path === "/climate-recovery") return getSeoRouteMetadata("climateRecovery", "es");
+  if (route.path === "/climate-recovery/en") return getSeoRouteMetadata("climateRecovery", "en");
+  if (route.path === PVMETRICS_PATH) return getSeoRouteMetadata("PVMetrics");
+  const url = siteUrl + route.path;
+  const title = route.title + " | " + siteName;
+  const game = games.find(item => gamePath(item) === route.path);
+  const structuredData: Record<string, unknown>[] = [{
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      {"@type": "ListItem", position: 1, name: "Inicio", item: siteUrl + "/"},
+      {"@type": "ListItem", position: 2, name: route.title, item: url},
+    ],
+  }];
+  if (game) structuredData.push({
+    "@context": "https://schema.org", "@type": "VideoGame", name: game.name,
+    description: game.description.join(" "), genre: game.genre, url,
+    image: siteUrl + game.image, publisher: {"@type": "Organization", name: siteName},
+    ...(game.platforms.length ? { gamePlatform: game.platforms } : {}),
+  });
+  return {lang:"es", title, description: route.description, canonical: url,
+    ...createSocialMetadata({title, description: route.description, url}),
+    structuredData, socialImageStatus};
+}
+export const seoPublicRoutes = routes.filter(route => route.index !== false).map(route => siteUrl + route.path);
 export const seoSocialImageStatus = socialImageStatus;

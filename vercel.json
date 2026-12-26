@@ -1,9 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/((?!api|assets|orbi-docs|.*\\..*).*)",
-      "destination": "/index.html"
-    }
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/projects/orbi-PVMetrics", "destination": "/projects/orbi-pvmetrics", "statusCode": 301 }
   ]
 }

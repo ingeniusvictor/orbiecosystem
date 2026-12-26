@@ -284,7 +284,7 @@ export default function ProductGrid({ initialDivisionFilter, onResetDivisionFilt
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
-                href="/projects/orbi-PVMetrics"
+                href="/projects/orbi-pvmetrics"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-700 bg-slate-950/70 px-5 py-3 text-xs font-extrabold uppercase tracking-widest text-slate-200 transition hover:border-purple-400/60 hover:text-white focus:outline-none focus:ring-2 focus:ring-purple-300 focus:ring-offset-2 focus:ring-offset-slate-950"
               >
                 Ficha PVMetrics

@@ -27,14 +27,14 @@ export const games: readonly Game[] = [
     tagline: "Despierta en la Red Vital.",
     description: ["Una chispa solar despierta en la Red Vital y crece absorbiendo orbes hasta convertirse en un Guardián de Luz.", "Los guardianes representan distintas energías del universo ORBI. Cada modo invita a explorar una forma distinta de jugar con ellas."],
     features: ["Red Vital", "Supervivencia Nexus", "Nexus Assault", "Vital Flow", "Guardianes solar, hídrico, eólico, térmico, magnético y atómico"],
-    image: "/assets/games/orbi-nexus-serpent.webp", imageAlt: "Imagen del universo ORBI Nexus Serpent", platforms: ["Web"], audience: "Jugadores de arcade", adsAllowed: true
+    image: "/assets/games/orbi-nexus-serpent.webp", imageAlt: "Guardián 3D de la portada de ORBI Nexus Serpent", platforms: ["Web"], audience: "Jugadores de arcade", adsAllowed: true
   },
   {
     slug: "orbi-blocks-kids", name: "ORBI Blocks Kids", genre: "Construcción libre",
     tagline: "Imagina. Construye. Juega.",
     description: ["Bloques digitales para crear sin apuro, sin vidas ni temporizadores. Las construcciones se guardan en el mismo dispositivo.", "Una experiencia dirigida a niños de 3 a 8 años, pensada para explorar la imaginación y las piezas de construcción con acompañamiento de madres, padres y cuidadores."],
     features: ["Sin registro", "Sin publicidad", "Zona para adultos"],
-    image: "/assets/games/orbi-blocks-kids.webp", imageAlt: "Imagen de ORBI Blocks Kids", platforms: [], audience: "Niños de 3 a 8 años, con acompañamiento adulto", adsAllowed: false
+    image: "/assets/games/orbi-blocks-kids.webp", imageAlt: "Captura del constructor 3D de ORBI Blocks Kids", platforms: [], audience: "Niños de 3 a 8 años, con acompañamiento adulto", adsAllowed: false
   },
   {
     slug: "orbi-nexus-chess", name: "ORBI Nexus Chess", genre: "Ajedrez del multiverso ORBI", status: "En desarrollo",

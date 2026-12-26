@@ -1,0 +1,71 @@
+{
+  "contract": "DESIGN.md",
+  "targetViewports": [
+    "360x800",
+    "390x844",
+    "768x1024",
+    "1366x768",
+    "1920x1080"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Verificado H1 único, menú móvil/desktop con Escape, retorno de foco, FAQ, video por acción, cuatro enlaces del collage y prefers-reduced-motion. Contraste revisado visualmente; no certificación WCAG."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "100 combinaciones, ninguna excepción JS, desbordamiento horizontal, imagen rota o H1 duplicado. Portada de 4520px a 390x844 (5.36 pantallas)."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "HTML estático; no hay carga bloqueante de datos."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "Catálogo y divisiones son datos estáticos, no búsquedas."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "404 comprobada con H1 y regreso a inicio/juegos."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Se conservan estados por confirmar y se omiten enlaces de juego no autorizados."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Rutas, menú, FAQ, video y enlaces del collage comprobados en navegador."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "No hay cuentas, formularios ni permisos en la web corporativa."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "360x800",
+      "artifact": "ORBI_Inicio_360.jpg",
+      "observation": "Título y CTAs completos en ancho mínimo; acciones se apilan."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "ORBI_Inicio_390.jpg",
+      "observation": "Portada completa debajo de la cabecera, sin recorte del texto."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "ORBI_Inicio_768.jpg",
+      "observation": "Contraste de portada reforzado para tablet y menú móvil."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "ORBI_Inicio_1366.jpg",
+      "observation": "Arte del núcleo y texto separados; navegación visible."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "ORBI_Inicio_1920.jpg",
+      "observation": "Composición panorámica, contenido centrado y núcleo visible."
+    }
+  ]
+}

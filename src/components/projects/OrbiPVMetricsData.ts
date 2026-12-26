@@ -83,7 +83,7 @@ export const existingVerifiedCapabilities: ProductListItem[] = [
   },
   {
     title: "Fallback SPA para rutas públicas",
-    description: "La aplicación cuenta con fallback SPA para abrir rutas como /climate-recovery y /projects/orbi-PVMetrics directamente.",
+    description: "La aplicación cuenta con fallback SPA para abrir rutas como /climate-recovery y /projects/orbi-pvmetrics directamente.",
     state: "complete",
     icon: Layers,
   },

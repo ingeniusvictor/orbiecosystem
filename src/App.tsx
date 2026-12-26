@@ -1,265 +1,47 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
-import LoaderScreen from "./components/LoaderScreen";
-import AtAGlance from "./components/AtAGlance";
 import SeasonOneEcosystem from "./components/SeasonOneEcosystem";
 import FotonPrimeSection from "./components/FotonPrimeSection";
-import ProductGrid from "./components/ProductGrid";
-import Differentiators from "./components/Differentiators";
-import Roadmap from "./components/Roadmap";
-import FinalCTA from "./components/FinalCTA";
 import Footer from "./components/Footer";
 import VideoModal from "./components/VideoModal";
+import SitePages, { GameCards } from "./components/SitePages";
 import ClimateRecoveryLanding from "./components/ClimateRecoveryLanding";
 import OrbiPVMetricsPage from "./components/projects/OrbiPVMetricsPage";
-import type { ClimateLocale } from "./content/competition";
-import { getSeoRouteMetadata, type SeoRouteMetadata } from "./seoMetadata";
-import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
+import { normalizePath } from "./content/routes";
+import { PVMETRICS_PATH } from "./content/site";
+import { games } from "./content/games";
 
-function upsertManagedMeta(key: string, attributes: Record<string, string>) {
-  let meta = document.querySelector<HTMLMetaElement>(`meta[data-orbi-managed="${key}"]`);
-  if (!meta) {
-    meta = document.createElement("meta");
-    meta.dataset.orbiManaged = key;
-    document.head.appendChild(meta);
+export default function App({ path }: { path: string }) {
+  const route = normalizePath(path);
+  const [videoOpen, setVideoOpen] = useState(false);
+  if (route === "/climate-recovery" || route === "/climate-recovery/en") {
+    return <ClimateRecoveryLanding locale={route.endsWith("/en") ? "en" : "es"} />;
   }
-
-  Object.entries(attributes).forEach(([name, value]) => meta?.setAttribute(name, value));
-}
-
-function upsertManagedLink(key: string, attributes: Record<string, string>) {
-  let link = document.querySelector<HTMLLinkElement>(`link[data-orbi-managed="${key}"]`);
-  if (!link) {
-    link = document.createElement("link");
-    link.dataset.orbiManaged = key;
-    document.head.appendChild(link);
-  }
-
-  Object.entries(attributes).forEach(([name, value]) => link?.setAttribute(name, value));
-}
-
-function upsertStructuredData(items: readonly Record<string, unknown>[] = []) {
-  document.querySelectorAll<HTMLScriptElement>('script[data-orbi-managed^="json-ld-"]').forEach((script) => script.remove());
-
-  items.forEach((item, index) => {
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.dataset.orbiManaged = `json-ld-${index}`;
-    script.text = JSON.stringify(item);
-    document.head.appendChild(script);
-  });
-}
-
-function applyRouteMetadata(metadata: SeoRouteMetadata) {
-  document.documentElement.lang = metadata.lang;
-  document.title = metadata.title;
-  upsertManagedMeta("description", { name: "description", content: metadata.description });
-  upsertManagedLink("canonical", { rel: "canonical", href: metadata.canonical });
-
-  document.querySelectorAll<HTMLLinkElement>('link[data-orbi-managed^="alternate-"]').forEach((link) => link.remove());
-  metadata.alternates?.forEach((alternate) => {
-    upsertManagedLink(`alternate-${alternate.hreflang}`, {
-      rel: "alternate",
-      hreflang: alternate.hreflang,
-      href: alternate.href,
-    });
-  });
-
-  document.querySelectorAll<HTMLMetaElement>('meta[data-orbi-managed^="og-"], meta[data-orbi-managed^="twitter-"]').forEach((meta) => meta.remove());
-
-  if (metadata.openGraph) {
-    upsertManagedMeta("og-title", { property: "og:title", content: metadata.openGraph.title });
-    upsertManagedMeta("og-description", { property: "og:description", content: metadata.openGraph.description });
-    upsertManagedMeta("og-type", { property: "og:type", content: metadata.openGraph.type });
-    upsertManagedMeta("og-url", { property: "og:url", content: metadata.openGraph.url });
-    upsertManagedMeta("og-site-name", { property: "og:site_name", content: metadata.openGraph.siteName });
-    if (metadata.openGraph.image) {
-      upsertManagedMeta("og-image", { property: "og:image", content: metadata.openGraph.image });
-    }
-  }
-
-  if (metadata.twitter) {
-    upsertManagedMeta("twitter-card", { name: "twitter:card", content: metadata.twitter.card });
-    upsertManagedMeta("twitter-title", { name: "twitter:title", content: metadata.twitter.title });
-    upsertManagedMeta("twitter-description", { name: "twitter:description", content: metadata.twitter.description });
-    if (metadata.twitter.image) {
-      upsertManagedMeta("twitter-image", { name: "twitter:image", content: metadata.twitter.image });
-    }
-  }
-
-  upsertStructuredData(metadata.structuredData);
-}
-
-export default function App() {
-  const normalizedPath = window.location.pathname.replace(/\/$/, "") || "/";
-  const isClimateRecoverySpanishRoute = normalizedPath === "/climate-recovery";
-  const isClimateRecoveryEnglishRoute = normalizedPath === "/climate-recovery/en";
-  const isClimateRecoveryRoute = isClimateRecoverySpanishRoute || isClimateRecoveryEnglishRoute;
-  const climateRecoveryLocale: ClimateLocale = isClimateRecoveryEnglishRoute ? "en" : "es";
-  const isPVMetricsRoute = normalizedPath === "/projects/orbi-pvmetrics";
-  const isHomeRoute = normalizedPath === "/";
-  const shouldShowDevPanel = Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
-  const [activeSection, setActiveSection] = useState("hero");
-  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
-  const [initialComponentId, setInitialComponentId] = useState<string>("eco-general");
-  const [isModalAdminMode, setIsModalAdminMode] = useState<boolean>(false);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  // Standard client watcher video trigger
-  const handlePlayVideo = (compId: string = "eco-general") => {
-    setInitialComponentId(compId);
-    setIsModalAdminMode(false); // Spectator view
-    setIsVideoModalOpen(true);
-  };
-
-  // Dedicated admin developer console trigger
-  const handleOpenDevPanel = () => {
-    setInitialComponentId("eco-general");
-    setIsModalAdminMode(true); // Full developer control panel view
-    setIsVideoModalOpen(true);
-  };
-
-  const handleNavigate = (sectionId: string) => {
-    setActiveSection(sectionId);
-    
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const headerOffset = 80; // height of fixed header approx
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: prefersReducedMotion ? "auto" : "smooth"
-      });
-    }
-  };
-
-  const handleResetDivisionFilter = () => {
-    // ProductGrid keeps this callback for its internal "all divisions" reset action.
-  };
-
-  useEffect(() => {
-    if (!isHomeRoute || window.location.hash) {
-      return;
-    }
-
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "auto" }));
-  }, [isHomeRoute]);
-
-  // Scroll active section tracking
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = ["hero", "ecosystem-season-one", "ecosistema-mirada", "ecosistema", "foton-prime", "proyectos", "roadmap"];
-      const scrollPos = window.scrollY + 120; // adding threshold buffer
-
-      for (const sectionId of sections) {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(sectionId);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (isClimateRecoveryRoute) {
-      applyRouteMetadata(getSeoRouteMetadata("climateRecovery", climateRecoveryLocale));
-      return;
-    }
-
-    if (isPVMetricsRoute) {
-      applyRouteMetadata(getSeoRouteMetadata("PVMetrics"));
-      return;
-    }
-
-    applyRouteMetadata(getSeoRouteMetadata("home"));
-  }, [climateRecoveryLocale, isClimateRecoveryRoute, isPVMetricsRoute]);
-
-  if (isClimateRecoveryRoute) {
-    return <ClimateRecoveryLanding locale={climateRecoveryLocale} />;
-  }
-
-  if (isPVMetricsRoute) {
-    return <OrbiPVMetricsPage />;
-  }
-
-  return (
-    <div id="orbi-root-canvas" className="min-h-screen bg-slate-950 text-slate-100 selection:bg-purple-500/30 selection:text-white antialiased">
-      {/* Premium Loader Overlay */}
-      <LoaderScreen />
-
-      {/* Header navbar */}
-      <Header onNavigate={handleNavigate} activeSection={activeSection} onOpenDevPanel={shouldShowDevPanel ? handleOpenDevPanel : undefined} />
-
-      {/* Main Page Blocks wrapper */}
-      <main className="relative">
-        {/* Decorative corner indicator labels */}
-        <div className="hidden xl:block fixed left-6 bottom-10 z-40 transform -rotate-90 origin-left select-none text-[9px] font-mono tracking-[0.3em] text-slate-600 leading-none">
-          SYSTEM: ACTIVE // ORB-NET-GRID
-        </div>
-        <div className="hidden xl:block fixed right-6 bottom-10 z-40 transform rotate-90 origin-right select-none text-[9px] font-mono tracking-[0.3em] text-slate-600 leading-none">
-          LATENCY: OPTIMAL // DIRECT_NEXUS
-        </div>
-
-        {/* Hero Section */}
-        <HeroSection onNavigate={handleNavigate} onPlayVideo={handlePlayVideo} />
-
-        {/* ORBI Platform Season 1 Map */}
-        <SeasonOneEcosystem onNavigate={handleNavigate} onPlayVideo={handlePlayVideo} />
-
-        {/* Orbi Ecosystem en una mirada */}
-        <AtAGlance />
-
-        {/* What is Orbi / Differentiators section */}
-        <Differentiators />
-
-        {/* Orbi Foton Prime - Invisible AI mother core with real chatbot */}
-        <FotonPrimeSection onPlayVideo={handlePlayVideo} />
-
-        {/* Dynamic products catalogs */}
-        <ProductGrid 
-          initialDivisionFilter="all" 
-          onResetDivisionFilter={handleResetDivisionFilter} 
-          onPlayVideo={handlePlayVideo}
-        />
-
-        {/* Development Roadmap schedule */}
-        <Roadmap />
-
-        {/* Final Interactive CTA Banner */}
-        <FinalCTA onNavigate={handleNavigate} />
-      </main>
-
-      {/* Footer legal & navigation coordinates */}
-      <Footer onNavigate={handleNavigate} />
-
-      {/* Unified ecosystem video presentation controller */}
-      <VideoModal
-        isOpen={isVideoModalOpen}
-        onClose={() => setIsVideoModalOpen(false)}
-        initialComponentId={initialComponentId}
-        isAdminMode={isModalAdminMode}
-      />
-    </div>
-  );
+  if (route === PVMETRICS_PATH) return <OrbiPVMetricsPage />;
+  return <div id="orbi-root-canvas" className="min-h-screen bg-[#050816] text-slate-100 antialiased">
+    <Header path={route} />
+    <main id="main-content">
+      {route === "/" ? <>
+        <HeroSection onPlayVideo={() => setVideoOpen(true)} />
+        <SeasonOneEcosystem />
+        <section className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 md:py-24">
+          <h2 className="font-space text-4xl font-bold tracking-tight">El universo en movimiento</h2>
+          <p className="mt-3 mb-9 max-w-3xl text-lg text-slate-300">Tres experiencias del universo ORBI.</p>
+          <GameCards selected={games.slice(0,3)}/>
+          <a href="/juegos" className="orbitron-secondary-action mt-7">Todos los juegos <ArrowRight className="size-4" aria-hidden="true"/></a>
+        </section>
+        <section className="border-y border-white/10 bg-slate-900/40 py-14"><div className="mx-auto max-w-4xl px-5 sm:px-8">
+          <h2 className="font-space text-3xl font-bold">Tecnología aplicada a la energía</h2>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-300">Conoce ORBI PVMetrics IA y la propuesta Climate Recovery Edition para identificar pérdidas fotovoltaicas recuperables y priorizar el mantenimiento.</p>
+          <a className="orbitron-secondary-action mt-6" href={PVMETRICS_PATH}>Conocer PVMetrics IA <ArrowRight className="size-4" aria-hidden="true"/></a>
+        </div></section>
+        <FotonPrimeSection />
+        <section className="mx-auto max-w-4xl px-5 py-14 sm:px-8"><h2 className="text-3xl font-bold">Tecnología con propósito</h2><p className="mt-4 text-lg leading-8 text-slate-300">Nacemos de problemas reales. Aplicamos inteligencia artificial con control humano y creamos soluciones y experiencias con identidad propia.</p><a className="orbitron-secondary-action mt-6" href="/nosotros">Conoce ORBI Ecosystem <ArrowRight className="size-4" aria-hidden="true"/></a></section>
+      </> : <SitePages path={route}/>}
+    </main>
+    <Footer />
+    {route === "/" && <VideoModal isOpen={videoOpen} onClose={() => setVideoOpen(false)} />}
+  </div>;
 }

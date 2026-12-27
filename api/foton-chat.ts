@@ -1,4 +1,4 @@
-import {createFotonAssistantResponse} from "../src/server/fotonAssistant";
+import {createFotonAssistantResponse} from "../src/server/fotonAssistant.js";
 import type {IncomingMessage,ServerResponse} from "node:http";
 type Request = IncomingMessage & {body?:unknown};
 type Response = ServerResponse & {status:(code:number)=>Response;json:(body:unknown)=>void};

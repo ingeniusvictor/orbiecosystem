@@ -1,5 +1,5 @@
-import { searchWithExa } from "./providers/exaSearchProvider";
-import { searchNotionKnowledge } from "./providers/notionKnowledgeProvider";
+import { searchWithExa } from "./providers/exaSearchProvider.js";
+import { searchNotionKnowledge } from "./providers/notionKnowledgeProvider.js";
 
 export type FotonAssistantMode = "orbi_knowledge" | "web_search" | "notion_knowledge" | "contact" | "fallback";
 

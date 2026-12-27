@@ -1,5 +1,5 @@
 import type { FotonAssistantSource } from "../fotonAssistant";
-import { getFotonProviderConfig, trimQuestionForProvider } from "./providerConfig";
+import { getFotonProviderConfig, trimQuestionForProvider } from "./providerConfig.js";
 
 export interface NotionKnowledgeResult {
   title: string;

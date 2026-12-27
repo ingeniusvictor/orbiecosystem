@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Gamepad2, Layers3, MonitorSmartphone } from "lucide-react";
+import DivisionScene from "./DivisionScene";
+import { ArrowRight, ArrowUpRight, BookOpen, Box, ChevronDown, Gamepad2, Layers3, MonitorSmartphone } from "lucide-react";
 import { games, gamePath, labConcepts, type Game } from "../content/games";
 import { GameCollage } from "./DivisionVisual";
 import { divisions } from "../content/routes";
@@ -30,13 +31,14 @@ export function GameCatalog() {
   const development = games.filter(g => g.status === "En desarrollo");
   return <div className="game-system-page">
     <section ref={ref} className="orbi-game-landing game-cinematic accent-games">
-      <div className="orbi-game-landing-copy"><p className="orbi-eyebrow"><span/> ORBI Ecosystem</p><h1>Game <em>System.</em></h1><p className="orbi-lead">{division?.description}</p><a href="#catalogo" className="orbi-action primary">Explorar juegos <ArrowRight size={18} aria-hidden="true"/></a></div>
+      <div className="orbi-game-landing-copy"><p className="orbi-eyebrow"><span/> ORBI Ecosystem</p><h1>Game <em>System.</em></h1><p className="orbi-lead">{division?.description}</p><div className="scene-hero-actions"><a href="#catalogo" className="orbi-action primary">Explorar juegos <ArrowRight size={18} aria-hidden="true"/></a><a href="#escena-3d" className="orbi-action secondary"><Box size={18} aria-hidden="true"/> Explorar en 3D</a></div></div>
       <GameCollage/>
     </section>
     <section id="catalogo" className="game-section game-catalog-section">
       <div className="game-section-heading"><div><p className="game-genre">Multiverso ORBI</p><h2>Elige tu experiencia.</h2></div><p>Acción, táctica, arcade y construcción libre. Descubre qué hace único a cada mundo.</p></div>
       <GameWorldSelector games={main}/>
     </section>
+    <DivisionScene id="games"/>
     {development.length > 0 && <section className="game-section">
       <div className="game-section-heading"><div><p className="game-genre">En desarrollo</p><h2>El próximo desafío.</h2></div><p>Conoce la dirección del proyecto mientras su experiencia sigue evolucionando.</p></div>
       {development.map(game => <a key={game.slug} href={gamePath(game)} className={`game-development game-accent-${game.accent}`}>

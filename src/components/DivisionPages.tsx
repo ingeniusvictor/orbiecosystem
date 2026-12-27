@@ -1,3 +1,4 @@
+import DivisionScene from "./DivisionScene";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Droplets, Headphones, Layers3, Play, Radio, Sun, Workflow } from "lucide-react";
 import { divisions, type DivisionRoute } from "../content/routes";
@@ -74,6 +75,7 @@ export function DivisionPage({division}:{division:DivisionRoute}) {
       {id!=="sleep"&&<DivisionExplorer id={id}/>}
       {id==="sleep"&&<><SectionHeading title={data.sectionTitle} text={data.sectionLead}/><SleepListeningRoom/><aside className="division-notice"><Headphones size={23} aria-hidden="true"/><div><h3>Escucha a tu ritmo</h3><p>Los números de frecuencia son parte del nombre creativo de la colección. Estas piezas son experiencias sonoras; no sustituyen tratamiento médico ni garantizan resultados sobre el sueño.</p></div></aside></>}
     </section>
+    <DivisionScene id={id}/>
     {id!=="sleep"&&<section id="portafolio" className="division-section">
       <SectionHeading title={data.sectionTitle} text={data.sectionLead}/>
       {id==="development"&&<>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, BrainCircuit, Boxes, Camera, Droplets, FileText, Headphones, Network, Play, Radio, ScanLine, Sun, Workflow } from "lucide-react";
+import { ArrowDown, ArrowRight, Box, ArrowUpRight, AudioLines, BrainCircuit, Boxes, Camera, Droplets, FileText, Headphones, Network, Play, Radio, ScanLine, Sun, Workflow } from "lucide-react";
 import { type DivisionRoute } from "../content/routes";
 import { academyEditions, corporateProjects, creativeEditions, developmentProjects, divisionEditorial, serviceLines, serviceProjects, sleepTracks, type DivisionId, type Project } from "../content/divisions";
 
@@ -54,13 +54,14 @@ export function DivisionHero({division,id}:{division:DivisionRoute;id:DivisionId
       <h1>{division.title}</h1>
       <p className="division-cinema-headline">{d.headline}</p>
       <p className="orbi-lead">{d.lead}</p>
-      <a href="#explorar" className="orbi-action primary">{id==="sleep"?"Entrar a la sala de escucha":id==="academy"?"Explorar aprendizaje":"Explorar proyectos"}<ArrowDown size={18} aria-hidden="true"/></a>
+      <div className="scene-hero-actions"><a href="#explorar" className="orbi-action primary">{id==="sleep"?"Entrar a la sala de escucha":id==="academy"?"Explorar aprendizaje":"Explorar proyectos"}<ArrowDown size={18} aria-hidden="true"/></a><a href="#escena-3d" className="orbi-action secondary"><Box size={18} aria-hidden="true"/> Explorar en 3D</a></div>
     </div>
   </section>;
 }
 export function DivisionJumpNav({id}:{id:DivisionId}) {
   return <nav className="division-jump-nav" aria-label="Secciones de la división">
     <a href="#explorar">{id==="sleep"?"Sala de escucha":id==="academy"?"Aprendizaje":"Explorador"}</a>
+    <a href="#escena-3d">Escena 3D</a>
     {id!=="sleep"&&<a href="#portafolio">{id==="academy"?"Publicaciones":"Portafolio"}</a>}
     <a href="#principios">{id==="sleep"?"Visión sonora":"Cómo trabajamos"}</a>
     <a href="#conectar">Conectar con ORBI</a>

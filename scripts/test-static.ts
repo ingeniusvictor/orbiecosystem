@@ -2,7 +2,8 @@ import { readFile, stat } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { join } from "node:path";
-import { routes } from "../src/content/routes";
+import { divisionEditorial, developmentProjects, corporateProjects, serviceProjects, academyEditions, creativeEditions, digitalTwin, socialGuide, sleepTracks } from "../src/content/divisions";
+import { routes, divisions } from "../src/content/routes";
 import { games, gamePath, labConcepts } from "../src/content/games";
 import { SITE_URL, PVMETRICS_PATH } from "../src/content/site";
 
@@ -66,6 +67,40 @@ try {
     }
     console.log("PASS game", game.name, words, "words;", game.gallery.length, "screenshots");
   }
+  // Fase 4: portfolio real, fuentes trazables, medios bajo demanda y rutas estáticas.
+  for (const [path, projects] of [
+    ["/divisiones/desarrollo",developmentProjects],
+    ["/divisiones/empresas",corporateProjects],
+    ["/divisiones/instalaciones",serviceProjects],
+  ] as const) {
+    const html = await (await fetch(base+path)).text();
+    for (const project of projects) {
+      assert.ok(html.includes(project.name), project.name);
+      assert.ok(html.includes(project.status), project.name + " status");
+      if(project.source) assert.ok(html.includes('href="'+project.source+'"'), project.name + " source");
+      if(project.image) assert.ok((await stat(join("dist",project.image.slice(1)))).size>0, project.name+" image");
+    }
+    assert.ok(html.includes('id="explorar"'));
+    console.log("PASS projects",path,projects.length);
+  }
+  const academy = await (await fetch(base+"/divisiones/academy")).text();
+  const development = await (await fetch(base+"/divisiones/desarrollo")).text();
+  for(const edition of [...academyEditions,...creativeEditions]) assert.ok(academy.includes('href="'+edition.url+'"'), edition.title);
+  for(const edition of [digitalTwin,socialGuide]) assert.ok(development.includes('href="'+edition.url+'"'),edition.title);
+  assert.ok(academy.includes("77,79")&&academy.includes("102,82")&&academy.includes("aislamiento total"));
+  assert.ok(!/<video[ >]|<iframe[ >]/.test(academy),"Academy video on demand");
+  for(const f of ["academy-ep007.webp","academy-ep007.mp4"]) assert.ok((await stat(join("dist/assets/divisions/projects",f))).size>0);
+  const sleep=await (await fetch(base+"/divisiones/sleep")).text();
+  assert.ok(!/<audio[ >]|autoplay(?:=|\s)/i.test(sleep),"Sleep media on demand");
+  for(const track of sleepTracks) {
+    assert.ok(sleep.includes(track.title)&&sleep.includes(track.duration),track.id);
+    assert.ok((await stat(join("dist",track.audio.slice(1)))).size>0);
+    assert.ok((await stat(join("dist",track.image.slice(1)))).size>0);
+  }
+  const about=await (await fetch(base+"/nosotros")).text();
+  for(const division of divisions) assert.ok(about.includes('href="'+division.path+'"'),division.title);
+  assert.equal(Object.keys(divisionEditorial).length,5);
+  console.log("PASS Academy sources, Sleep assets, About six divisions");
   const legacy = await fetch(base+"/projects/orbi-PVMetrics", {redirect:"manual"});
   assert.equal(legacy.status, 301); assert.equal(legacy.headers.get("location"), PVMETRICS_PATH);
   const missing = await fetch(base+"/missing-test");

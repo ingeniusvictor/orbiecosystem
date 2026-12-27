@@ -11,6 +11,7 @@
     "lint": "tsc --noEmit",
     "test": "npm run build && node --import tsx scripts/test-static.ts && npm run test:browser",
     "test:browser": "node --import tsx scripts/qa-season.mjs",
+    "test:divisions": "node --import tsx scripts/qa-divisions.mjs",
     "preview:local": "node --import tsx scripts/release-server.mjs"
   },
   "dependencies": {

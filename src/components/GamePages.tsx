@@ -2,6 +2,8 @@ import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Gamepad2, Layers3, Mon
 import { games, gamePath, labConcepts, type Game } from "../content/games";
 import { GameCollage } from "./DivisionVisual";
 import { divisions } from "../content/routes";
+import { GameWorldSelector, GameGallery } from "./GameExperience";
+import { useArtDepth } from "./DivisionExperience";
 
 function GameStatus({ game }: { game: Game }) {
   return game.status ? <span className="game-state"><span aria-hidden="true"/>{game.status}</span> : null;
@@ -22,17 +24,18 @@ export function GameCards({ selected = games, compact = false }: { selected?: re
 }
 
 export function GameCatalog() {
+  const ref = useArtDepth<HTMLElement>();
   const division = divisions.find(d => d.id === "games");
   const main = games.filter(g => g.status !== "En desarrollo");
   const development = games.filter(g => g.status === "En desarrollo");
   return <div className="game-system-page">
-    <section className="orbi-game-landing accent-games">
+    <section ref={ref} className="orbi-game-landing game-cinematic accent-games">
       <div className="orbi-game-landing-copy"><p className="orbi-eyebrow"><span/> ORBI Ecosystem</p><h1>Game <em>System.</em></h1><p className="orbi-lead">{division?.description}</p><a href="#catalogo" className="orbi-action primary">Explorar juegos <ArrowRight size={18} aria-hidden="true"/></a></div>
       <GameCollage/>
     </section>
     <section id="catalogo" className="game-section game-catalog-section">
       <div className="game-section-heading"><div><p className="game-genre">Multiverso ORBI</p><h2>Elige tu experiencia.</h2></div><p>Acción, táctica, arcade y construcción libre. Descubre qué hace único a cada mundo.</p></div>
-      <GameCards selected={main}/>
+      <GameWorldSelector games={main}/>
     </section>
     {development.length > 0 && <section className="game-section">
       <div className="game-section-heading"><div><p className="game-genre">En desarrollo</p><h2>El próximo desafío.</h2></div><p>Conoce la dirección del proyecto mientras su experiencia sigue evolucionando.</p></div>
@@ -82,7 +85,7 @@ export function GameDetail({ game }: { game: Game }) {
     </section>
     {game.gallery.length > 0 && <section id="galeria" className="game-section">
       <div className="game-section-heading"><div><h2>Galería de {game.name}</h2></div><p>{game.mediaNote ?? (game.status === "En desarrollo" ? "Capturas del prototipo en desarrollo." : "Capturas de la experiencia real.")}</p></div>
-      <div className="game-gallery">{game.gallery.map(media => <figure key={media.src}><a href={media.src} target="_blank" rel="noopener noreferrer" aria-label={`Abrir imagen: ${media.alt}`}><img src={media.src} alt={media.alt} loading="lazy"/><span className="game-gallery-expand"><ArrowUpRight size={21} aria-hidden="true"/></span></a><figcaption>{media.caption}</figcaption></figure>)}</div>
+      <GameGallery game={game}/>
     </section>}
     {game.slug === "orbi-blocks-kids" && <section className="game-section game-parent-note">
       <div><h2>Para madres, padres y cuidadores</h2><p>Acompaña a los niños durante la exploración digital y elige con ellos los momentos de juego. Blocks Kids no tiene anuncios ni registro y guarda las construcciones en el mismo dispositivo.</p></div>

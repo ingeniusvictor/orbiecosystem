@@ -241,7 +241,7 @@ export function CapabilitiesSection({ groups, localeContent }: { groups: Capabil
         {sortedGroups.map((group) => (
           <article key={group.label} className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
             <CapabilityStatusBadge state={group.label} statusPrefix={localeContent.capabilities.statusPrefix} />
-            <p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+            <p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">
               {localeContent.capabilities.registryLabel}: {group.status}
             </p>
             <h3 className="mt-4 text-lg font-bold text-white">{group.label}</h3>

@@ -1,0 +1,77 @@
+{
+  "contract": "DESIGN.md",
+  "targetViewports": [
+    "320x720",
+    "360x800",
+    "390x844",
+    "768x1024",
+    "1366x768",
+    "1920x1080"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "H1 único; FAQ operable con ratón y teclado; anclas de galería y CTAs correctos; movimiento reducido. Revisión visual, no certificación WCAG."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "120 combinaciones de 20 páginas y 6 anchos sin desbordamiento, error JS, imagen rota, ancla inválida ni H1 duplicado."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "HTML estático sin datos bloqueantes; imágenes de galería diferidas."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "Registro editorial estático, no búsqueda."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "404 y 301 en test HTTP; 404 también renderizada."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Prueba cerrada y desarrollo sin botón de juego; beta con enlaces autorizados."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "19 rutas SSR, cinco fichas, catálogo, imágenes, FAQ y CTAs verificados."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "Sin cuentas ni formularios."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "320x720",
+      "artifact": "ORBI_GameSystem_320.jpg",
+      "observation": "Portada en una columna; navegación accesible, sin scroll horizontal."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "ORBI_GameSystem_360.jpg",
+      "observation": "Portada en una columna; navegación accesible, sin scroll horizontal."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "ORBI_GameSystem_390.jpg",
+      "observation": "Portada en una columna; navegación accesible, sin scroll horizontal."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "ORBI_GameSystem_768.jpg",
+      "observation": "Composición de portada y collage sin recorte."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "ORBI_GameSystem_1366.jpg",
+      "observation": "Composición de portada y collage sin recorte."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "ORBI_GameSystem_1920.jpg",
+      "observation": "Composición de portada y collage sin recorte."
+    }
+  ]
+}

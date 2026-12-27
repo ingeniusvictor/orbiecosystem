@@ -72,11 +72,12 @@ const PVMetricsSoftwareApplication = {
 function createSocialMetadata({
   title,
   description,
-  url,
+  url, image,
 }: {
   title: string;
   description: string;
   url: string;
+  image?: string;
 }) {
   return {
     openGraph: {
@@ -85,11 +86,13 @@ function createSocialMetadata({
       type: "website" as const,
       url,
       siteName,
+      ...(image ? { image } : {}),
     },
     twitter: {
       card: "summary_large_image" as const,
       title,
       description,
+      ...(image ? { image } : {}),
     },
   };
 }
@@ -201,7 +204,8 @@ export function getPathMetadata(path: string): SeoRouteMetadata {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: [
       {"@type": "ListItem", position: 1, name: "Inicio", item: siteUrl + "/"},
-      {"@type": "ListItem", position: 2, name: route.title, item: url},
+      ...(game ? [{"@type": "ListItem", position: 2, name: "Game System", item: siteUrl + "/juegos"}] : []),
+      {"@type": "ListItem", position: game ? 3 : 2, name: route.title, item: url},
     ],
   }];
   if (game) structuredData.push({
@@ -211,7 +215,7 @@ export function getPathMetadata(path: string): SeoRouteMetadata {
     ...(game.platforms.length ? { gamePlatform: game.platforms } : {}),
   });
   return {lang:"es", title, description: route.description, canonical: url,
-    ...createSocialMetadata({title, description: route.description, url}),
+    ...createSocialMetadata({title, description: route.description, url, ...(game ? { image: siteUrl + game.socialImage } : route.path === "/juegos" ? { image: siteUrl + "/assets/games/social/game-system.jpg" } : {})}),
     structuredData, socialImageStatus};
 }
 export const seoPublicRoutes = routes.filter(route => route.index !== false).map(route => siteUrl + route.path);

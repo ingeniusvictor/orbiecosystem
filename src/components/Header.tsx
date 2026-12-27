@@ -24,7 +24,7 @@ export default function Header({ path = "/" }: { path?: string }) {
   return <header className="orbi-header">
     <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-slate-800 focus:p-3 focus:text-white">Saltar al contenido</a>
     <div className="orbi-wrap orbi-header-inner">
-      <a href="/" aria-label="ORBI Ecosystem, inicio" className="orbi-brand"><img src="/assets/orbitron/logo.webp" alt="" width="44" height="44"/><span><b>ORBI</b><small>ECOSYSTEM</small></span></a>
+      <a href="/" aria-label="ORBI ECOSYSTEM" className="orbi-brand"><img src="/assets/orbitron/logo.webp" alt="" width="44" height="44"/><span><b>ORBI</b><small>ECOSYSTEM</small></span></a>
       <nav aria-label="Navegación principal" className="orbi-desktop-nav">
         <a href="/" aria-current={active("/") ? "page" : undefined}>Inicio</a>
         <details ref={dropdown}><summary>Divisiones <ChevronDown size={15} aria-hidden="true"/></summary>
@@ -40,5 +40,6 @@ export default function Header({ path = "/" }: { path?: string }) {
       <div className="orbi-mobile-divisions"><p>Divisiones</p>{divisions.map(d => <a key={d.id} href={d.path} className={`accent-${d.id}`} onClick={() => setMobileOpen(false)} aria-current={active(d.path) ? "page" : undefined}><span className="orbi-menu-dot"/>{d.title}</a>)}</div>
       {links.slice(1).map(l => <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)} aria-current={active(l.href) ? "page" : undefined}>{l.name}</a>)}
     </nav>
+    <noscript><style>{".orbi-mobile-toggle{display:none!important}"}</style><details className="orbi-nojs-nav"><summary>Menú de ORBI</summary>{links.map(l => <a key={l.href} href={l.href}>{l.name}</a>)}{divisions.filter(d=>d.id!=="games").map(d=><a key={d.id} href={d.path}>{d.title}</a>)}</details></noscript>
   </header>;
 }

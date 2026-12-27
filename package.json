@@ -9,7 +9,8 @@
     "start": "vite preview --host 0.0.0.0",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "npm run build && node --import tsx scripts/test-static.ts"
+    "test": "npm run build && node --import tsx scripts/test-static.ts && npm run test:browser",
+    "test:browser": "node scripts/qa-release.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",
@@ -30,7 +31,9 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.21",
+    "axe-core": "^4.10.3",
     "esbuild": "^0.25.0",
+    "playwright": "^1.56.1",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",

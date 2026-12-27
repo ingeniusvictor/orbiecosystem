@@ -1,5 +1,6 @@
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, readdir } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { divisionEditorial, developmentProjects, corporateProjects, serviceProjects, academyEditions, creativeEditions, digitalTwin, socialGuide, sleepTracks } from "../src/content/divisions";
@@ -138,4 +139,25 @@ try {
   const robots = await readFile("dist/robots.txt","utf8");
   assert.ok(robots.includes(SITE_URL+"/sitemap.xml"));
   console.log("PASS legacy 301, 404, sitemap and robots");
+  const titles = new Set<string>(), descriptions = new Set<string>();
+  for(const route of routes){
+    const html=await readFile(join("dist",route.path.slice(1),"index.html"),"utf8");
+    const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(title&&description&&!titles.has(title)&&!descriptions.has(description),route.path+" unique metadata");
+    titles.add(title);descriptions.add(description);
+    assert.ok(html.includes('property="og:image"')&&html.includes('property="og:image:width" content="1200"')&&html.includes('property="og:image:height" content="630"'),route.path+" social metadata");
+  }
+  const paths = await readdir("dist",{recursive:true,withFileTypes:true});
+  for(const item of paths.filter(item=>item.isFile())){
+    const path=join(item.parentPath,item.name), size=(await stat(path)).size;
+    assert.ok(size<25_000_000,path+" Cloudflare maximum");
+    if(path.endsWith(".mp4"))assert.ok(size<4_000_000&&size>1000,path+" playable video budget");
+  }
+  const homeChunks=[...new Set([...home.matchAll(/(?:href|src)="(\/assets\/build\/[^"]+\.js)"/g)].map(m=>m[1]))];
+  const gzipTotal=(await Promise.all(homeChunks.map(async path=>gzipSync(await readFile("dist"+path)).byteLength))).reduce((a,b)=>a+b,0);
+  assert.ok(gzipTotal<110_000,"Initial compressed JS budget: "+gzipTotal);
+  assert.match(await readFile("dist/_headers","utf8"),/Content-Security-Policy/);
+  assert.match(await readFile("dist/_redirects","utf8"),/301/);
+  console.log("PASS unique metadata, social image dimensions, Cloudflare file limits, JS budget",gzipTotal,"bytes");
 } finally { server.close(); }

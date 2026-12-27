@@ -25,5 +25,6 @@ export const routes: readonly PublicRoute[] = [
   { path: PVMETRICS_PATH, title: "ORBI PVMetrics IA | Technical Product Profile", description: "Ficha técnica pública de ORBI PVMetrics IA." },
 ];
 export const notFoundRoute: PublicRoute = { path: "/404", title: "Página no encontrada", description: "Explora las divisiones y videojuegos de ORBI Ecosystem.", index: false };
-export const normalizePath = (path: string) => (path.replace(/\/+$/, "") || "/").toLowerCase();
+export { normalizePath } from "../routeEntry";
+import { normalizePath } from "../routeEntry";
 export const getRoute = (path: string) => routes.find(route => route.path === normalizePath(path)) ?? notFoundRoute;

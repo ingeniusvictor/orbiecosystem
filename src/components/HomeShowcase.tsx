@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Fingerprint, ShieldCheck, Wrench } from "lucide-react";
 import { games, gamePath } from "../content/games";
+import { gameThumb } from "./DivisionVisual";
 import { PVMETRICS_PATH } from "../content/site";
 
 export function FeaturedGames() {
@@ -7,8 +8,8 @@ export function FeaturedGames() {
     <div className="orbi-wrap">
       <div className="orbi-section-head"><h2>El universo <em>en movimiento.</em></h2><a href="/juegos" className="orbi-text-link">Todos los juegos <ArrowRight size={18} aria-hidden="true"/></a></div>
       <div className="orbi-featured-games">
-        {games.slice(0,3).map(game => <a href={gamePath(game)} key={game.slug} className="orbi-feature-game">
-          <img src={game.image} alt={game.imageAlt} loading="lazy"/>
+        {games.slice(0,3).map((game,index) => <a href={gamePath(game)} key={game.slug} className="orbi-feature-game">
+          <img src={gameThumb(game.image,680)} srcSet={`${gameThumb(game.image,360)} 360w, ${gameThumb(game.image,680)} 680w`} sizes={index===0 ? "(max-width: 600px) 90vw, 60vw" : "(max-width: 600px) 44vw, 40vw"} alt={game.imageAlt} loading="lazy" decoding="async"/>
           <div className="orbi-feature-game-info">
             <p>{game.genre}{game.status && " · " + game.status}</p>
             <h3>{game.name}</h3><span>{game.tagline}</span>
@@ -22,7 +23,7 @@ export function FeaturedGames() {
 export function ProductShowcase() {
   return <section className="orbi-section orbi-product-section">
     <div className="orbi-wrap orbi-product-layout">
-      <div className="orbi-product-art art-corporate" role="img" aria-label="Ilustración conceptual de operaciones fotovoltaicas"><span className="orbi-image-caption">Imagen conceptual</span></div>
+      <div className="orbi-product-art" role="img" aria-label="Ilustración conceptual de operaciones fotovoltaicas"><img src="/assets/orbitron/corporate.webp" alt="" loading="lazy" decoding="async"/><span className="orbi-image-caption">Imagen conceptual</span></div>
       <div className="orbi-product-copy">
         <p className="orbi-eyebrow"><span/> Corporate System</p>
         <h2>Tecnología aplicada <em>a la energía.</em></h2>

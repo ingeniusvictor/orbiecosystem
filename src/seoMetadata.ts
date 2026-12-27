@@ -5,7 +5,7 @@ import { getRoute, routes } from "./content/routes";
 import { games, gamePath } from "./content/games";
 import { channels } from "./content/contact";
 const siteName = SITE_NAME;
-const socialImageStatus = "SOCIAL IMAGE PENDING APPROVAL";
+const socialImageStatus = "SOCIAL IMAGE READY FOR REVIEW";
 
 export type SeoRouteMetadata = {
   lang: string;
@@ -81,6 +81,7 @@ function createSocialMetadata({
   url: string;
   image?: string;
 }) {
+  image ??= siteUrl + "/assets/orbitron/social-orbi.jpg";
   return {
     openGraph: {
       title,
@@ -121,12 +122,12 @@ const routeMetadata = {
   climateRecovery: {
     es: {
       lang: "es",
-      title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
-      description: climateDescription,
+      title: "ORBI PVMetrics IA | Inteligencia para la recuperación climática",
+      description: "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar el mantenimiento y verificar la energía limpia recuperada.",
       canonical: `${siteUrl}/climate-recovery`,
       ...createSocialMetadata({
-        title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
-        description: climateDescription,
+        title: "ORBI PVMetrics IA | Inteligencia para la recuperación climática",
+        description: "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar el mantenimiento y verificar la energía limpia recuperada.",
         url: `${siteUrl}/climate-recovery`,
       }),
       alternates: [

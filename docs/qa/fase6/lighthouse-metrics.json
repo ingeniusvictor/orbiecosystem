@@ -1,0 +1,105 @@
+{
+  "baseline_gzip": {
+    "lighthouseVersion": "12.8.2",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+    "categories": {
+      "performance": 0.83,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    },
+    "metrics": {
+      "largest-contentful-paint": 4379.987999999999,
+      "total-byte-weight": 953905,
+      "cumulative-layout-shift": 0.011693723699430631,
+      "total-blocking-time": 0,
+      "speed-index": 2114.994,
+      "first-contentful-paint": 2114.994
+    },
+    "errors": {}
+  },
+  "final_complete": {
+    "lighthouseVersion": "12.8.2",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+    "categories": {
+      "performance": 0.98,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    },
+    "metrics": {
+      "largest-contentful-paint": 2189.688,
+      "total-byte-weight": 525593,
+      "cumulative-layout-shift": 0,
+      "total-blocking-time": 0,
+      "speed-index": 1657.344,
+      "first-contentful-paint": 1657.344
+    },
+    "errors": {}
+  },
+  "final_incomplete": {
+    "lighthouseVersion": "12.8.2",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+    "categories": {
+      "performance": null,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    },
+    "metrics": {
+      "largest-contentful-paint": 2714.374,
+      "total-byte-weight": 525593,
+      "cumulative-layout-shift": 0,
+      "total-blocking-time": 0,
+      "speed-index": null,
+      "first-contentful-paint": 1657.187
+    },
+    "errors": {
+      "speed-index": "Chrome didn't collect any screenshots during the page load. Please make sure there is content visible on the page, and then try re-running Lighthouse. (NO_SCREENSHOTS)",
+      "screenshot-thumbnails": "Chrome didn't collect any screenshots during the page load. Please make sure there is content visible on the page, and then try re-running Lighthouse. (NO_SCREENSHOTS)",
+      "final-screenshot": "Chrome didn't collect any screenshots during the page load. Please make sure there is content visible on the page, and then try re-running Lighthouse. (NO_SCREENSHOTS)",
+      "metrics": "Chrome didn't collect any screenshots during the page load. Please make sure there is content visible on the page, and then try re-running Lighthouse. (NO_SCREENSHOTS)",
+      "render-blocking-resources": "No navigations insights found"
+    }
+  },
+  "before_font_preload": {
+    "lighthouseVersion": "12.8.2",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+    "categories": {
+      "performance": 0.95,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    },
+    "metrics": {
+      "largest-contentful-paint": 2715.381,
+      "total-byte-weight": 525552,
+      "cumulative-layout-shift": 0.011693723699430631,
+      "total-blocking-time": 0,
+      "speed-index": 2065.360638000124,
+      "first-contentful-paint": 1965.3809999999999
+    },
+    "errors": {}
+  },
+  "baseline_uncompressed": {
+    "lighthouseVersion": "12.8.2",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/138.0.7204.0 Safari/537.36",
+    "categories": {
+      "performance": 0.63,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    },
+    "metrics": {
+      "largest-contentful-paint": 7429.761,
+      "total-byte-weight": 1530814,
+      "cumulative-layout-shift": 0.011693723699430631,
+      "total-blocking-time": 0,
+      "speed-index": 5103.174000000001,
+      "first-contentful-paint": 5103.174000000001
+    },
+    "errors": {
+      "render-blocking-resources": "No navigations insights found"
+    }
+  }
+}

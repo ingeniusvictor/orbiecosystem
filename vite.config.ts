@@ -11,6 +11,7 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: { manifest: true, rollupOptions: { output: { entryFileNames: "assets/build/[name]-[hash].js", chunkFileNames: "assets/build/[name]-[hash].js", assetFileNames: "assets/build/[name]-[hash][extname]" } } },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.

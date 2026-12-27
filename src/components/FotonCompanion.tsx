@@ -1,318 +1,80 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Bot, Compass, Mail, MessageCircle, Play, Sparkles, X, Zap } from "lucide-react";
+import { ArrowRight, Box, Compass, MessageCircle, Play, X } from "lucide-react";
 import { useFotonModel } from "../hooks/useFotonModel";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import type { DivisionRoute } from "../content/routes";
 import FotonGuidedChat from "./FotonGuidedChat";
 
-interface FotonCompanionProps {
-  onNavigate: (sectionId: string) => void;
-  onPlayVideo?: (compId: string) => void;
+type GuideContext={id:string;label:string;message:string;href:string;action:string};
+const homeContexts:readonly GuideContext[]=[
+  {id:"hero",label:"Bienvenido a ORBI",message:"Soy FOTON. Te acompaño a descubrir las seis divisiones de nuestro universo.",href:"#divisiones",action:"Explorar los mundos"},
+  {id:"divisiones",label:"Seis mundos conectados",message:"Cada división tiene su propia energía. En el atlas puedes elegir la que más te interese.",href:"#en-accion",action:"Ver proyectos reales"},
+  {id:"en-accion",label:"ORBI en acción",message:"Estás explorando nuestras capturas y presentaciones originales. Puedes ampliar cada imagen o entrar al proyecto.",href:"#foton-orbit",action:"Conocer a FOTON"},
+  {id:"foton-orbit",label:"Mi modelo original",message:"Activa el visor para explorar mi modelo 3D desde diferentes perspectivas.",href:"#foton-prime",action:"Conversar en FOTON Prime"},
+  {id:"pvmetrics-showcase",label:"Energía e ingeniería",message:"PVMetrics IA es una propuesta de inteligencia operacional fotovoltaica. La demo utiliza escenarios sintéticos.",href:"/projects/orbi-pvmetrics",action:"Consultar ficha técnica"},
+  {id:"foton-prime",label:"FOTON Prime",message:"Aquí puedes hacer preguntas sobre ORBI. Las conexiones externas y WhatsApp todavía no están activas.",href:"#foton-prime",action:"Abrir la consola"},
+  {id:"season-one-final-cta",label:"Conecta con ORBI",message:"¿Tienes una idea o necesitas información? Consulta nuestros canales oficiales.",href:"/contacto",action:"Contacto"},
+];
+function divisionContexts(division:DivisionRoute):readonly GuideContext[]{
+  const first=division.id==="games"?"catalogo":"explorar";
+  return [
+    {id:"main-content",label:division.title,message:division.summary+" Te ayudo a orientarte por esta división.",href:"#"+first,action:division.id==="games"?"Explorar los juegos":division.id==="sleep"?"Abrir sala de escucha":"Explorar la división"},
+    {id:first,label:division.title,message:division.description,href:"#escena-3d",action:"Visitar la escena 3D"},
+    {id:"escena-3d",label:"Exploración 3D",message:"Activa la escena conceptual de esta división para descubrir sus perspectivas. El modelo se carga cuando lo solicitas.",href:division.id==="sleep"?"#principios":division.id==="games"?"/#divisiones":"#portafolio",action:division.id==="sleep"?"Conocer la visión":division.id==="games"?"Volver al atlas":"Ver el portafolio"},
+    {id:"portafolio",label:"Proyectos y publicaciones",message:"Consulta las fichas y su estado de desarrollo; los conceptos y las demostraciones están identificados.",href:"#conectar",action:"Conectar con ORBI"},
+    {id:"conectar",label:"Contacto ORBI",message:"Nuestros canales oficiales están disponibles para conocer más sobre los proyectos.",href:"/contacto",action:"Abrir contacto"},
+  ];
 }
 
-const FOTON_MODEL_SRC = "/assets/models/orbi-foton.glb";
-const LEFT_LOOK_ORBIT = -82;
-const CENTER_LOOK_ORBIT = 0;
-const RIGHT_LOOK_ORBIT = 82;
-
-const SECTION_MESSAGES = [
-  {
-    id: "hero",
-    label: "Visión ORBI",
-    title: "Bienvenido a ORBI Ecosystem.",
-    message: "Te puedo guiar por la visión general, las divisiones y las soluciones que estamos construyendo.",
-  },
-  {
-    id: "ecosystem-season-one",
-    label: "Mapa del ecosistema",
-    title: "Estás viendo la arquitectura ORBI.",
-    message: "Aquí se conectan IA, software, energía, educación, automatización, bienestar y contenido tecnológico.",
-  },
-  {
-    id: "orbi-presentaciones",
-    label: "Dossiers ORBI",
-    title: "Estás viendo las divisiones en detalle.",
-    message: "Aquí puedes revisar qué hace cada división, a quién sirve y cómo se proyecta dentro del ecosistema.",
-  },
-  {
-    id: "orbi-capacidades",
-    label: "Capacidades ORBI",
-    title: "Estas son las capacidades de construcción.",
-    message: "ORBI puede transformar ideas, procesos y necesidades reales en software, automatización, contenido y soluciones aplicadas.",
-  },
-  {
-    id: "proyectos",
-    label: "Soluciones",
-    title: "Estas son las soluciones activas.",
-    message: "Puedo ayudarte a revisar qué división o producto encaja mejor con una necesidad real.",
-  },
-  {
-    id: "foton-prime",
-    label: "FOTON Prime",
-    title: "Esta es mi zona principal.",
-    message: "Aquí comienza la capa conversacional que más adelante podrá evolucionar hacia una experiencia IA completa.",
-  },
-  {
-    id: "roadmap",
-    label: "Roadmap",
-    title: "Estás viendo la evolución futura.",
-    message: "ORBI no es una página estática: es una plataforma que irá creciendo por módulos y lanzamientos.",
-  },
-  {
-    id: "season-one-final-cta",
-    label: "Contacto",
-    title: "Listo para conversar.",
-    message: "Desde aquí puedes conectar con ORBI Ecosystem y explorar una colaboración, piloto o solución a medida.",
-  },
-] as const;
-
-const DEFAULT_MESSAGE = SECTION_MESSAGES[0];
-
-export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompanionProps) {
-  const [isOpen, setIsOpen] = useState(true);
-  const [isMinimized, setIsMinimized] = useState(true);
-  const {ready:modelViewerReady,failed:loaderFailed}=useFotonModel(isOpen && !isMinimized);
-  const [modelFailed, setModelFailed] = useState(false);
-  const [orbitAngle, setOrbitAngle] = useState(CENTER_LOOK_ORBIT);
-  const [activeSectionId, setActiveSectionId] = useState<string>(DEFAULT_MESSAGE.id);
-  const [selectedQuestionId, setSelectedQuestionId] = useState("que-es-orbi");
-  const [isManualControlActive, setIsManualControlActive] = useState(false);
-  const manualControlTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (manualControlTimeoutRef.current) {
-        window.clearTimeout(manualControlTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const activateManualModelControl = () => {
-    setIsManualControlActive(true);
-
-    if (manualControlTimeoutRef.current) {
-      window.clearTimeout(manualControlTimeoutRef.current);
-    }
-
-    manualControlTimeoutRef.current = window.setTimeout(() => {
-      setIsManualControlActive(false);
-    }, 9000);
-  };
-
-  useEffect(() => {
-    const sectionElements = SECTION_MESSAGES.map((section) => document.getElementById(section.id)).filter(
-      (element): element is HTMLElement => Boolean(element),
-    );
-
-    if (sectionElements.length === 0) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntry = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
-
-        if (visibleEntry?.target.id) {
-          setActiveSectionId(visibleEntry.target.id);
-          if (!isManualControlActive) setOrbitAngle((SECTION_MESSAGES.findIndex(s=>s.id===visibleEntry.target.id)%3-1)*25);
-        }
-      },
-      {
-        root: null,
-        rootMargin: "-25% 0px -45% 0px",
-        threshold: [0.18, 0.32, 0.5, 0.68],
-      },
-    );
-
-    sectionElements.forEach((element) => observer.observe(element));
-
-    return () => observer.disconnect();
-  }, [isManualControlActive]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  const activeMessage = SECTION_MESSAGES.find((section) => section.id === activeSectionId) ?? DEFAULT_MESSAGE;
-
-  const goToFoton = () => {
-    setIsMinimized(true);
-    onNavigate("foton-prime");
-  };
-
-  const goToSolutions = () => {
-    setIsMinimized(true);
-    onNavigate("proyectos");
-  };
-
-  const goToEcosystem = () => {
-    setIsMinimized(true);
-    onNavigate("ecosystem-season-one");
-  };
-
-  const goToContact = () => {
-    window.location.href = "/contacto";
-  };
-
-  const glassActionClass =
-    "min-w-0 rounded-2xl bg-white/[0.065] px-2 py-2 font-mono text-[8.5px] font-black uppercase tracking-[0.035em] text-slate-50 ring-1 ring-white/[0.09] backdrop-blur-xl transition hover:bg-white/[0.13] hover:text-white";
-
-  const renderFotonModel = (mode: "compact" | "panel") => {
-    const isCompact = mode === "compact";
-    const modelClassName = isCompact ? "h-16 w-16 lg:h-20 lg:w-20" : "h-32 w-32";
-
-    return (
-      <div className={`relative flex shrink-0 items-center justify-center ${modelClassName}`}>
-        <span className="absolute inset-2 rounded-full bg-yellow-300/15 blur-2xl" aria-hidden="true" />
-        <span className="absolute inset-4 rounded-full border border-yellow-300/12" aria-hidden="true" />
-
-        {modelViewerReady && !modelFailed && !loaderFailed ? (
-          React.createElement("model-viewer", {
-            src: FOTON_MODEL_SRC,
-            alt: "Modelo 3D de ORBI FOTON",
-            className: "relative z-10 h-full w-full",
-            "camera-orbit": `${orbitAngle}deg 72deg 105%`,
-            "min-camera-orbit": "-90deg 62deg 105%",
-            "max-camera-orbit": "90deg 82deg 105%",
-            "field-of-view": "30deg",
-            "interpolation-decay": "170",
-            "camera-controls": true,
-            "disable-zoom": true,
-            "interaction-prompt": "none",
-            "shadow-intensity": "0.55",
-            exposure: "1.05",
-            loading: "lazy",
-            reveal: "auto",
-            onPointerDown: activateManualModelControl,
-            onPointerMove: activateManualModelControl,
-            onTouchStart: activateManualModelControl,
-            onError: () => setModelFailed(true),
-          })
-        ) : (
-          <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.07] text-yellow-200 shadow-2xl shadow-yellow-950/20 ring-1 ring-yellow-100/10 backdrop-blur-2xl lg:h-16 lg:w-16">
-            <img src="/assets/models/foton-poster.webp" alt="" className="h-full w-full object-cover scale-150" width="64" height="64" />
-          </div>
-        )}
-
-        <span className="absolute right-2 top-2 z-20 h-3 w-3 rounded-full border-2 border-slate-950 bg-emerald-400 shadow-lg shadow-emerald-500/40 lg:right-3 lg:top-3 lg:h-3.5 lg:w-3.5" />
-      </div>
-    );
-  };
-
-  return (
-    <div className="fixed bottom-4 right-4 z-[60] w-[min(380px,calc(100vw-2rem))] select-none lg:bottom-5 lg:right-5">
-      <style>{`
-        @keyframes orbi-foton-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
-        }
-      `}</style>
-
-      {!isMinimized && (
-        <div className="mb-4 hidden max-h-[calc(100vh-8rem)] overflow-hidden rounded-[2rem] bg-white/[0.026] shadow-[0_18px_48px_rgba(0,0,0,0.22)] ring-1 ring-white/[0.10] backdrop-blur-[40px] lg:block">
-          <div className="relative max-h-[calc(100vh-8rem)] overflow-y-auto p-5 [scrollbar-width:thin] [scrollbar-color:rgba(125,211,252,0.45)_transparent]">
-            <div className="absolute inset-0 rounded-[2rem] bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.012)_48%,rgba(34,211,238,0.035)_100%)]" aria-hidden="true" />
-            <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(circle_at_18%_12%,rgba(255,255,255,0.14),transparent_32%),radial-gradient(circle_at_90%_10%,rgba(250,204,21,0.08),transparent_28%),radial-gradient(circle_at_0%_100%,rgba(34,211,238,0.075),transparent_38%)]" aria-hidden="true" />
-            <div className="absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" aria-hidden="true" />
-            <div className="absolute inset-y-7 left-0 w-px bg-gradient-to-b from-transparent via-white/14 to-transparent" aria-hidden="true" />
-
-            <div className="relative z-10 flex items-start gap-4">
-              {renderFotonModel("panel")}
-
-              <div className="min-w-0 flex-1 pt-2">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-mono text-[8.5px] font-black uppercase tracking-[0.22em] text-yellow-100/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.72)]">
-                      ORBI FOTON / {activeMessage.label}
-                    </p>
-                    <h3 className="mt-1 font-space text-lg font-black leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.78)]">
-                      {activeMessage.title}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsMinimized(true)}
-                    className="shrink-0 rounded-full bg-white/[0.07] p-1.5 text-slate-200 ring-1 ring-white/10 backdrop-blur-2xl transition hover:bg-white/[0.14] hover:text-white"
-                    aria-label="Minimizar ORBI FOTON"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <p className="mt-3 text-sm leading-6 text-slate-100/94 drop-shadow-[0_2px_16px_rgba(0,0,0,0.74)]">
-                  {activeMessage.message}
-                </p>
-
-                <div className="mt-4 grid gap-2">
-                  <button type="button" onClick={goToFoton} className="group relative min-h-10 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500/82 via-violet-500/80 to-cyan-400/78 px-4 py-2 font-mono text-[10.5px] font-black uppercase tracking-[0.08em] text-white shadow-[0_10px_30px_rgba(37,99,235,0.20)] ring-1 ring-white/14 transition hover:brightness-110">
-                    <span className="absolute inset-0 bg-white/[0.075] opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
-                    <span className="relative z-10 flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2">
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                        Abrir FOTON Prime
-                      </span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </button>
-
-                  <div className="grid grid-cols-[0.78fr_1.12fr_0.82fr_0.88fr] gap-1.5">
-                    <button type="button" onClick={goToEcosystem} className={glassActionClass}>
-                      <span className="flex min-w-0 items-center justify-center gap-1 truncate">
-                        <Sparkles className="h-3 w-3 shrink-0 text-yellow-100" aria-hidden="true" />
-                        <span className="truncate">ORBI</span>
-                      </span>
-                    </button>
-                    <button type="button" onClick={goToSolutions} className={glassActionClass}>
-                      <span className="flex min-w-0 items-center justify-center gap-1 truncate">
-                        <Compass className="h-3 w-3 shrink-0 text-cyan-100" aria-hidden="true" />
-                        <span className="truncate">Soluciones</span>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onPlayVideo?.("eco-general")}
-                      className={glassActionClass}
-                    >
-                      <span className="flex min-w-0 items-center justify-center gap-1 truncate">
-                        <Play className="h-3 w-3 shrink-0 text-cyan-100" aria-hidden="true" />
-                        <span className="truncate">Video</span>
-                      </span>
-                    </button>
-                    <button type="button" onClick={goToContact} className={glassActionClass}>
-                      <span className="flex min-w-0 items-center justify-center gap-1 truncate">
-                        <Mail className="h-3 w-3 shrink-0 text-yellow-100" aria-hidden="true" />
-                        <span className="truncate">Contacto</span>
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                <FotonGuidedChat selectedQuestionId={selectedQuestionId} onSelectQuestion={setSelectedQuestionId} onOpenPrime={goToFoton} />
-
-                <div className="mt-4 flex items-center gap-2 border-t border-white/[0.09] pt-3 font-mono text-[8.5px] font-black uppercase tracking-[0.16em] text-slate-200/62 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
-                  <Zap className="h-3 w-3 shrink-0 text-yellow-100" aria-hidden="true" />
-                  <span>Widget preview / Prime console for deep answers</span>
-                </div>
-              </div>
-            </div>
-          </div>
+export default function FotonCompanion({division,onPlayVideo}:{division?:DivisionRoute;onPlayVideo?:(id:string)=>void}) {
+  const [open,setOpen]=useState(false);
+  const [modelFailed,setModelFailed]=useState(false);
+  const [modelLoaded,setModelLoaded]=useState(false);
+  const [viewer,setViewer]=useState<(HTMLElement&{loaded?:boolean})|null>(null);
+  const [current,setCurrent]=useState(division?"main-content":"hero");
+  const [manualAngle,setManualAngle]=useState<number|null>(null);
+  const launcher=useRef<HTMLButtonElement>(null), closeButton=useRef<HTMLButtonElement>(null);
+  const model=useFotonModel(open);
+  const reduced=usePrefersReducedMotion();
+  const contexts=division?divisionContexts(division):homeContexts;
+  const found=contexts.find(item=>item.id===current)??contexts[0];
+  const angle=(contexts.indexOf(found)%3-1)*22;
+  useEffect(()=>{
+    const routeContexts=division?divisionContexts(division):homeContexts;
+    const elements=routeContexts.map(c=>document.getElementById(c.id)).filter((el):el is HTMLElement=>!!el);
+    let frame=0;
+    const update=()=>{frame=0;const target=window.innerHeight*.36;let best=routeContexts[0].id;for(const el of elements){if(el.getBoundingClientRect().top<=target)best=el.id;}setCurrent(best);};
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+    window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});schedule();
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);};
+  },[division]);
+  useEffect(()=>{if(open)closeButton.current?.focus({preventScroll:true});},[open]);
+  useEffect(()=>{
+    if(!viewer)return;
+    const ready=()=>setModelLoaded(true);
+    const error=()=>{setModelFailed(true);setModelLoaded(false);};
+    viewer.addEventListener("load",ready);viewer.addEventListener("error",error);
+    if(viewer.loaded)ready();
+    const timeout=window.setTimeout(()=>{if(!viewer.loaded)error();},20000);
+    return()=>{viewer.removeEventListener("load",ready);viewer.removeEventListener("error",error);window.clearTimeout(timeout);};
+  },[viewer]);
+  function close(restore=true){setOpen(false);setManualAngle(null);setModelLoaded(false);setModelFailed(false);if(restore)launcher.current?.focus({preventScroll:true});}
+  const prime=division?"/#foton-prime":"#foton-prime";
+  return <div className="foton-guide" onKeyDown={e=>{if(e.key==="Escape"&&open){e.stopPropagation();close();}}}>
+    {open&&<aside id="foton-guide-panel" className="foton-guide-panel" aria-label="Guía de FOTON">
+      <div className="foton-guide-head"><div><p><Compass size={14} aria-hidden="true"/> FOTON · Guía ORBI</p><h2>{found.label}</h2></div><button type="button" ref={closeButton} className="foton-guide-close" onClick={()=>close()} aria-label="Cerrar guía de FOTON"><X size={23}/></button></div>
+      <div className="foton-guide-intro">
+        <div className="foton-guide-avatar">
+          {(!modelLoaded||model.failed||modelFailed)&&<img src="/assets/models/foton-poster.webp" alt="FOTON" width="112" height="112"/>}
+          {model.ready&&!model.failed&&!modelFailed&&React.createElement("model-viewer",{ref:setViewer,src:"/assets/models/orbi-foton.glb",alt:"Modelo 3D original de FOTON",className:"foton-guide-model"+(modelLoaded?" is-loaded":""),"camera-orbit":`${reduced?0:manualAngle??angle}deg 72deg 105%`,"camera-controls":true,"disable-zoom":true,"interpolation-decay":reduced?"0":"170","interaction-prompt":"none",loading:"eager",onPointerDown:()=>setManualAngle(old=>old??angle)})}
         </div>
-      )}
-
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => setIsMinimized((value) => !value)}
-          className="group relative flex h-20 w-20 items-center justify-center rounded-full bg-white/[0.048] text-yellow-100 shadow-[0_18px_54px_rgba(0,0,0,0.24)] ring-1 ring-white/12 backdrop-blur-[34px] transition hover:scale-105 hover:bg-white/[0.08] hover:ring-yellow-100/25 lg:h-24 lg:w-24"
-          aria-label={isMinimized ? "Abrir ORBI FOTON" : "Minimizar ORBI FOTON"}
-        >
-          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.16),rgba(250,204,21,0.075)_42%,transparent_70%)] transition group-hover:opacity-90" aria-hidden="true" />
-          {renderFotonModel("compact")}
-          <span className="absolute -left-28 top-1/2 hidden -translate-y-1/2 rounded-full bg-slate-950/35 px-3 py-1.5 font-mono text-[8px] font-black uppercase tracking-[0.16em] text-white/80 ring-1 ring-white/10 backdrop-blur-2xl sm:block lg:hidden">
-            ORBI FOTON
-          </span>
-        </button>
+        <div><p>{found.message}</p>{(model.failed||modelFailed)&&<p className="foton-fallback" role="status">Vista 3D no disponible. La guía sigue activa.</p>}<a className="foton-context-link" href={found.href} onClick={()=>close(false)}>{found.action}<ArrowRight size={17} aria-hidden="true"/></a></div>
       </div>
-    </div>
-  );
+      <div className="foton-guide-actions"><a href={prime} onClick={()=>close(false)} className="orbi-action primary"><MessageCircle size={17} aria-hidden="true"/> FOTON Prime</a>{onPlayVideo?<button type="button" className="orbi-action secondary" onClick={()=>{close();onPlayVideo("eco-general");}}><Play size={16} aria-hidden="true"/> Video ORBI</button>:<a href="/#divisiones" className="orbi-action secondary" onClick={()=>close(false)}><Box size={16} aria-hidden="true"/> Atlas</a>}</div>
+      <FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)}/>
+    </aside>}
+    <button type="button" ref={launcher} className="foton-guide-launch" aria-label={open?"Minimizar ORBI FOTON":"Abrir ORBI FOTON"} aria-expanded={open} aria-controls={open?"foton-guide-panel":undefined} onClick={()=>open?close():setOpen(true)}>
+      <img src="/assets/models/foton-poster.webp" alt="" width="58" height="58"/><span>FOTON</span>
+    </button>
+  </div>;
 }

@@ -48,6 +48,7 @@ export function DivisionHero({division,id}:{division:DivisionRoute;id:DivisionId
     <div className="division-cinema-scene" aria-hidden="true">
       <img src={`/assets/orbitron/${id}.webp`} alt="" fetchPriority="high" decoding="async"/>
       <div className="division-cinema-orbit"><i/><i/><i/></div>
+      <div className={`division-energy-field energy-${id}`}><i/><i/><i/></div>
     </div>
     <div className="division-cinema-content">
       <p className="orbi-eyebrow"><span/> {shortLabels[id]}</p>

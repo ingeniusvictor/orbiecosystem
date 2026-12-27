@@ -1,0 +1,21 @@
+{
+  "contract": "README.md — direct canonical division links, original visual media, contextual FOTON without external connectors, accessible native modal, no initial audiovisual downloads, <125000 bytes compressed initial JS.",
+  "targetViewports": ["390x844", "1366x900"],
+  "accessibility": {"status":"pass","evidence":"Chromium/axe WCAG 2.0/2.1 A/AA checks on the rendered home and guide at 390 and 1366; previous division suites also pass. Checked dialog and FOTON focus restoration, Escape, reduced-motion styling and visible touch controls."},
+  "responsive": {"status":"pass","evidence":"Five widths 320, 390, 768, 1024, 1366; checked layout overflow, six reachable atlas links, guide panel bounds, and original game collage. Desktop preview follows scroll; narrow screens use original-art tiled links."},
+  "contentStates": {
+    "loading":{"status":"pass","evidence":"Original FOTON poster shown until native model load event; no model or audiovisual downloads on initial load. Model loaded on deliberate guide opening."},
+    "empty":{"status":"not-applicable","reason":"Six project and division entries are statically curated and verified; this module has no user-populated collection."},
+    "error":{"status":"pass","evidence":"Blocked original FOTON GLB and project screenshot requests. Guide retained original poster, warning, and FOTON Prime link; project dialog displayed an actionable failure message and linked to the project."},
+    "partial":{"status":"pass","evidence":"With 3D unavailable, contextual guidance and questions remain usable. Project dialog preserves the destination and provenance label even when its image cannot be fetched."},
+    "success":{"status":"pass","evidence":"Six scroll-selected atlas states with canonical destinations; pointer preview, actual GLB load, project image dialog, focus restoration, contextual guide on all six divisions."},
+    "permission":{"status":"not-applicable","reason":"No new login, camera, microphone, payment or privileged APIs; media and WebGL activate by user action; external messaging integrations are explicitly future."
+    }
+  },
+  "renderedEvidence": [
+    {"viewport":"1366x900","artifact":"atlas-desktop.webp","observation":"Desktop atlas showing Corporate System as scroll-selected world with corresponding green accent. Archive compressed/resized from 1366x900 screenshot."},
+    {"viewport":"1366x900","artifact":"project-desktop.webp","observation":"Original Motion Studio screenshot modal, provenance and route action. Archive compressed/resized from 1366x900 screenshot."},
+    {"viewport":"390x844","artifact":"atlas-mobile.webp","observation":"Six tile destinations in two columns, distinct colors and original art, readable labels."},
+    {"viewport":"390x844","artifact":"foton-mobile.webp","observation":"Responsive FOTON guide with loaded model, contextual text and answer, visible close and launcher."}
+  ]
+}

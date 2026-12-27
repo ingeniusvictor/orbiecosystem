@@ -15,7 +15,7 @@ import FotonCompanion from "./components/FotonCompanion";
 import PublicVideoModal from "./components/PublicVideoModal";
 import CinematicShowcase from "./components/CinematicShowcase";
 import OrbitStory from "./components/OrbitStory";
-import { DivisionPortals } from "./components/DivisionVisual";
+import WorldAtlas from "./components/WorldAtlas";
 import { ProductShowcase } from "./components/HomeShowcase";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 
@@ -31,10 +31,10 @@ export default function HomeApp({path="/"}:{path?:string}) {
     return()=>{document.removeEventListener("click",handleClick);window.removeEventListener("hashchange",locationChange);};
   },[]);
   const play=(id:string)=>setVideo(id);
-  return <CorporateShell path={path} overlay={<><FotonCompanion onNavigate={navigate} onPlayVideo={play}/>{video&&<PublicVideoModal id={video} onClose={()=>setVideo(null)}/>}</>}>
+  return <CorporateShell path={path} overlay={<><FotonCompanion onPlayVideo={play}/>{video&&<PublicVideoModal id={video} onClose={()=>setVideo(null)}/>}</>}>
     <div className="season-premium">
       <HeroSection onNavigate={navigate} onPlayVideo={play}/>
-      <section id="divisiones" className="orbi-section"><div className="orbi-wrap"><div className="orbi-section-head"><h2>Seis divisiones. <em>Un universo.</em></h2><p>Entra a cada división para conocer sus proyectos, publicaciones y experiencias.</p></div><DivisionPortals/></div></section>
+      <WorldAtlas/>
       <CinematicShowcase onPlay={play}/>
       <OrbitStory onNavigate={navigate}/>
       <ProductShowcase/>

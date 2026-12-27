@@ -21,9 +21,9 @@ export function FeaturedGames() {
 }
 
 export function ProductShowcase() {
-  return <section className="orbi-section orbi-product-section">
+  return <section id="pvmetrics-showcase" className="orbi-section orbi-product-section">
     <div className="orbi-wrap orbi-product-layout">
-      <div className="orbi-product-art" role="img" aria-label="Ilustración conceptual de operaciones fotovoltaicas"><img src="/assets/orbitron/corporate.webp" alt="" loading="lazy" decoding="async"/><span className="orbi-image-caption">Imagen conceptual</span></div>
+      <div className="orbi-product-art" role="img" aria-label="Demostración local de ORBI PVMetrics IA con datos sintéticos"><img src="/assets/divisions/projects/pvmetrics.webp" alt="Captura de la demo local de ORBI PVMetrics IA con datos sintéticos" loading="lazy" decoding="async"/><span className="orbi-image-caption">Demo local · datos sintéticos</span></div>
       <div className="orbi-product-copy">
         <p className="orbi-eyebrow"><span/> Corporate System</p>
         <h2>Tecnología aplicada <em>a la energía.</em></h2>

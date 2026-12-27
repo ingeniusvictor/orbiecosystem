@@ -20,7 +20,7 @@ export default function HeroSection({onNavigate,onPlayVideo}:{onNavigate:(id:str
       <h1>Tecnología que transforma. <em>Mundos que conectan.</em></h1>
       <p className="season-lead">Inteligencia artificial, software, energía, educación, experiencias sonoras y videojuegos. Seis divisiones conectadas por una visión: convertir ideas en soluciones reales.</p>
       <div className="season-actions"><a href="#divisiones" className="orbi-action primary">Explorar el ecosistema <ArrowRight size={19}/></a><button type="button" className="orbi-action secondary" onClick={()=>onPlayVideo?.("eco-general")}><Play size={17}/> Ver presentación</button></div>
-      <a className="season-scroll" href="#foton-orbit">Descubre a FOTON <ChevronDown size={18}/></a>
+      <div className="cinema-hero-links"><a className="season-scroll" href="#en-accion">Ver proyectos en acción <ChevronDown size={18} aria-hidden="true"/></a><a className="season-scroll" href="#foton-orbit">Descubre a FOTON <ChevronDown size={18} aria-hidden="true"/></a></div>
     </div>
     <span className="season-hero-credit">Universo ORBI · representación conceptual</span>
   </section>;

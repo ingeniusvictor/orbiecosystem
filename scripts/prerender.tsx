@@ -33,6 +33,7 @@ for (const route of [...routes, notFoundRoute]) {
     meta("description", data.description),
     ...(route.path === "/" ? ['<link rel="preload" as="image" href="/assets/orbitron/core.webp" media="(min-width: 601px)" fetchpriority="high" /><link rel="preload" as="image" href="/assets/orbitron/core-mobile.webp" media="(max-width: 600px)" fetchpriority="high" /><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter-latin-wght-normal.woff2" /><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/orbitron-latin-wght-normal.woff2" />'] : []),
     ...routePreloads(route.path),
+    ...(routeEntry(route.path)!=="competition"?['<link rel="stylesheet" href="/assets/cinema/route-transitions.css" />']:[]),
     `<link rel="canonical" href="${escape(data.canonical)}" />`,
     ...Object.entries({ title: data.openGraph.title, description: data.openGraph.description, type: data.openGraph.type, url: data.openGraph.url, site_name: data.openGraph.siteName, ...(data.openGraph.image ? { image: data.openGraph.image } : {}) }).map(([key,value]) => meta("og:" + key, value, "property")),
     ...(data.openGraph.image ? [meta("og:image:width","1200","property"),meta("og:image:height","630","property")] : []),

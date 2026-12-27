@@ -1,0 +1,8 @@
+/* Native cross-document enhancement only; links remain ordinary HTML navigation. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: orbi-route-out 160ms ease-in both; }
+  ::view-transition-new(root) { animation: orbi-route-in 260ms cubic-bezier(.2,.75,.25,1) both; }
+  @keyframes orbi-route-out { to { opacity: 0; } }
+  @keyframes orbi-route-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}

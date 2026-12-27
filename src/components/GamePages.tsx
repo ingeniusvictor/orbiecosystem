@@ -1,3 +1,4 @@
+import DivisionJourney from "./DivisionJourney";
 import DivisionScene from "./DivisionScene";
 import { ArrowRight, ArrowUpRight, BookOpen, Box, ChevronDown, Gamepad2, Layers3, MonitorSmartphone } from "lucide-react";
 import { games, gamePath, labConcepts, type Game } from "../content/games";
@@ -49,6 +50,7 @@ export function GameCatalog() {
       <div><h2>Ideas en el laboratorio</h2><p>Conceptos del universo ORBI, no juegos anunciados.</p></div>
       <ul>{labConcepts.map(name => <li key={name}>ORBI {name} <span>Concepto</span></li>)}</ul>
     </section>
+    <DivisionJourney current="games"/>
   </div>;
 }
 

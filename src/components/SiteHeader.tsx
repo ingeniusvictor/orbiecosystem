@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { DivisionArt } from "./DivisionVisual";
 import { divisions } from "../content/routes";
 
 export default function Header({ path = "/" }: { path?: string }) {
@@ -27,8 +28,8 @@ export default function Header({ path = "/" }: { path?: string }) {
       <a href="/" aria-label="ORBI ECOSYSTEM" className="orbi-brand"><img src="/assets/orbitron/logo.webp" alt="" width="44" height="44"/><span><b>ORBI</b><small>ECOSYSTEM</small></span></a>
       <nav aria-label="Navegación principal" className="orbi-desktop-nav">
         <a href="/" aria-current={active("/") ? "page" : undefined}>Inicio</a>
-        <details ref={dropdown}><summary>Divisiones <ChevronDown size={15} aria-hidden="true"/></summary>
-          <div className="orbi-megamenu">{divisions.map(d => <a key={d.id} href={d.path} className={`accent-${d.id}`} aria-current={active(d.path) ? "page" : undefined}><span className="orbi-menu-dot"/><span>{d.title}<small>{d.summary}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
+        <details ref={dropdown}><summary className={divisions.some(d=>active(d.path))?"cinema-nav-active":undefined}>Divisiones <ChevronDown size={15} aria-hidden="true"/></summary>
+          <div className="orbi-megamenu">{divisions.map(d => <a key={d.id} href={d.path} className={`accent-${d.id}`} aria-current={active(d.path) ? "page" : undefined}><DivisionArt division={d} className="cinema-menu-art"/><span>{d.title}<small>{d.summary}</small></span><ArrowRight size={16} aria-hidden="true"/></a>)}</div>
         </details>
         {links.slice(1).map(l => <a key={l.href} href={l.href} aria-current={active(l.href) ? "page" : undefined}>{l.name}</a>)}
       </nav>

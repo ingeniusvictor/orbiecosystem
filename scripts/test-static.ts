@@ -154,6 +154,16 @@ try {
     assert.ok(size<25_000_000,path+" Cloudflare maximum");
     if(path.endsWith(".mp4"))assert.ok(size<4_000_000&&size>1000,path+" playable video budget");
   }
+  // Cinematic navigation: corporate routes opt in; competition pages remain isolated.
+  const transitionLink = 'href="/assets/cinema/route-transitions.css"';
+  assert.ok(home.includes(transitionLink)&&home.includes('id="en-accion"'));
+  for (const division of divisions) {
+    const html = await (await fetch(base+division.path)).text();
+    assert.ok(html.includes(transitionLink)&&html.includes('aria-label="Recorrido por las seis divisiones"'), division.title);
+  }
+  for (const path of ["/climate-recovery","/climate-recovery/en",PVMETRICS_PATH]) assert.ok(!(await (await fetch(base+path)).text()).includes(transitionLink),path);
+  for(const file of ["orbi-docs-ia.webp","orbi-geo.webp","orbi-chatbox-ia-core.webp","orbi-media-core-ia.webp"]) assert.ok((await stat(join("dist/assets/cinema",file))).size<100_000);
+  console.log("PASS cinematic route isolation, poster budget and six division journeys");
   const homeChunks=[...new Set([...home.matchAll(/(?:href|src)="(\/assets\/build\/[^"]+\.js)"/g)].map(m=>m[1]))];
   const gzipTotal=(await Promise.all(homeChunks.map(async path=>gzipSync(await readFile("dist"+path)).byteLength))).reduce((a,b)=>a+b,0);
   assert.ok(gzipTotal<125_000,"Initial compressed JS budget: "+gzipTotal);

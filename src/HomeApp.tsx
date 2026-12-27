@@ -13,6 +13,7 @@ import Roadmap from "./components/Roadmap";
 import FinalCTA from "./components/FinalCTA";
 import FotonCompanion from "./components/FotonCompanion";
 import PublicVideoModal from "./components/PublicVideoModal";
+import CinematicShowcase from "./components/CinematicShowcase";
 import OrbitStory from "./components/OrbitStory";
 import { DivisionPortals } from "./components/DivisionVisual";
 import { ProductShowcase } from "./components/HomeShowcase";
@@ -34,6 +35,7 @@ export default function HomeApp({path="/"}:{path?:string}) {
     <div className="season-premium">
       <HeroSection onNavigate={navigate} onPlayVideo={play}/>
       <section id="divisiones" className="orbi-section"><div className="orbi-wrap"><div className="orbi-section-head"><h2>Seis divisiones. <em>Un universo.</em></h2><p>Entra a cada división para conocer sus proyectos, publicaciones y experiencias.</p></div><DivisionPortals/></div></section>
+      <CinematicShowcase onPlay={play}/>
       <OrbitStory onNavigate={navigate}/>
       <ProductShowcase/>
       <FotonPrimeSection onPlayVideo={play}/>

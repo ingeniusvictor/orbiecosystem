@@ -1,8 +1,10 @@
 import DivisionScene from "./DivisionScene";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Droplets, Headphones, Layers3, Play, Radio, Sun, Workflow } from "lucide-react";
-import { divisions, type DivisionRoute } from "../content/routes";
+import { type DivisionRoute } from "../content/routes";
 import { academyEditions, corporateProjects, creativeEditions, developmentProjects, digitalTwin, divisionEditorial, serviceLines, serviceProjects, socialGuide, type DivisionId, type Edition, type Project } from "../content/divisions";
+import DivisionJourney from "./DivisionJourney";
+import { ScreeningStrip } from "./ScreeningStrip";
 import { DivisionPortals } from "./DivisionVisual";
 import { DivisionHero, DivisionJumpNav, DivisionExplorer, SleepListeningRoom, projectId } from "./DivisionExperience";
 
@@ -36,9 +38,6 @@ function SectionHeading({title,text}:{title:string;text?:string}) {
 }
 function Principles({items,title="Cómo trabajamos"}:{items:readonly (readonly [string,string])[];title?:string}) {
   return <section id="principios" className="division-section"><SectionHeading title={title}/><div className="division-principles">{items.map(([name,description],i)=><article key={name}><span aria-hidden="true" className="division-principle-icon">{i===0?<BookOpen/>:i===1?<Layers3/>:<Workflow/>}</span><h3>{name}</h3><p>{description}</p></article>)}</div></section>;
-}
-function Related({ids}:{ids:readonly string[]}) {
-  return <section className="division-section division-related"><SectionHeading title="Sigue explorando ORBI"/><div>{divisions.filter(d=>ids.includes(d.id)).map(d=><a href={d.path} key={d.id} className={`division-related-link accent-${d.id}`}><span className="division-related-dot"/><div><h3>{d.title}</h3><p>{d.summary}</p></div><ArrowUpRight size={21} aria-hidden="true"/></a>)}</div></section>;
 }
 function AcademyClip() {
   const [open,setOpen]=useState(false);
@@ -97,9 +96,10 @@ export function DivisionPage({division}:{division:DivisionRoute}) {
         <div className="division-service-lines" id="creatividad"><SectionHeading title="Creatividad y narrativa" text="ORBI Cultura Anime explora técnicas narrativas y ejercicios de creación propios, sin reproducir obras de terceros en esta web."/><div className="division-edition-grid">{creativeEditions.map(e=><EditionCard key={e.title} edition={e}/>)}</div></div>
       </>}
     </section>}
+    {(id==="development"||id==="corporate")&&<ScreeningStrip division={id}/>}
     <Principles items={data.principles} title={id==="sleep"?"Nuestra visión sonora":undefined}/>
     <section id="conectar" className="division-section division-cta"><div><h2>{id==="academy"?"Conecta aprendizaje y desarrollo":id==="sleep"?"Más allá de la música":id==="services"?"Cuéntanos qué necesitas evaluar":"Conversemos sobre el proyecto"}</h2><p>{id==="academy"?"Conoce los laboratorios donde nacen nuestras pruebas y experiencias.":id==="sleep"?"Descubre los otros mundos que forman parte de ORBI Ecosystem.":id==="services"?"Cada necesidad requiere antecedentes y una evaluación profesional antes de comprometer alcance o condiciones.":"Conoce nuestro enfoque y comparte una necesidad concreta, sin compromisos de disponibilidad no confirmados."}</p></div><a className="orbi-action primary" href={id==="academy"?"/divisiones/desarrollo":id==="sleep"?"/nosotros":"/contacto"}>{id==="academy"?"Ver Development":id==="sleep"?"Conocer ORBI":"Información de contacto"} <ArrowRight size={17} aria-hidden="true"/></a></section>
-    <Related ids={data.related}/>
+    <DivisionJourney current={id}/>
   </article>;
 }
 

@@ -3,6 +3,7 @@ import type { ClimateLocale } from "./content/competition";
 import { SITE_URL as siteUrl, SITE_NAME, PVMETRICS_PATH } from "./content/site";
 import { getRoute, routes } from "./content/routes";
 import { games, gamePath } from "./content/games";
+import { channels } from "./content/contact";
 const siteName = SITE_NAME;
 const socialImageStatus = "SOCIAL IMAGE PENDING APPROVAL";
 
@@ -36,6 +37,7 @@ const organization = {
   name: siteName,
   url: `${siteUrl}/`,
   foundingDate: "2026",
+  sameAs: Object.values(channels).map(channel=>channel.href),
   address: {
     "@type": "PostalAddress",
     addressLocality: "Rancagua",

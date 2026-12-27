@@ -9,11 +9,11 @@ import SitePages from "./components/SitePages";
 import { FeaturedGames, ProductShowcase, Principles } from "./components/HomeShowcase";
 import ClimateRecoveryLanding from "./components/ClimateRecoveryLanding";
 import OrbiPVMetricsPage from "./components/projects/OrbiPVMetricsPage";
-import { normalizePath } from "./content/routes";
+import { getRoute } from "./content/routes";
 import { PVMETRICS_PATH } from "./content/site";
 
 export default function App({ path }: { path: string }) {
-  const route = normalizePath(path);
+  const route = getRoute(path).path;
   const [videoOpen, setVideoOpen] = useState(false);
   if (route === "/climate-recovery" || route === "/climate-recovery/en") {
     return <ClimateRecoveryLanding locale={route.endsWith("/en") ? "en" : "es"} />;
@@ -31,7 +31,7 @@ export default function App({ path }: { path: string }) {
         <FotonPrimeSection/>
       </> : <SitePages path={route}/>}
     </main>
-    <Footer />
+    <Footer path={route} />
     {route === "/" && <VideoModal isOpen={videoOpen} onClose={() => setVideoOpen(false)} />}
   </div>;
 }

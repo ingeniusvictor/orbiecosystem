@@ -25,7 +25,7 @@ export default function SectionVideo({
   poster
 }: SectionVideoProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const shouldAutoPlay = !prefersReducedMotion && (autoPlay ?? !controls);
+  const shouldAutoPlay = false;
   const shouldLoop = !prefersReducedMotion && (loop ?? !controls);
   const shouldMute = muted ?? !controls;
 
@@ -38,12 +38,12 @@ export default function SectionVideo({
       )}
       <video
         className={`block w-full ${videoClassName}`}
-        controls={controls}
+        controls
         autoPlay={shouldAutoPlay}
         muted={shouldMute}
         loop={shouldLoop}
         playsInline
-        preload="metadata"
+        preload="none"
         poster={poster}
       >
         <source src={src} type="video/mp4" />

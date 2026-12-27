@@ -92,10 +92,11 @@ const sleepFrequencyLinks = [
 ];
 
 function getEmbedUrl(videoId: string) {
-  return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1`;
+  return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1`;
 }
 
 export default function OrbiVideoSection() {
+  const [playing,setPlaying]=useState<string|null>(null);
   const [selectedVideo, setSelectedVideo] = useState<VideoCard>(videoCards[0]);
   const secondaryCards = videoCards.filter((card) => card.id !== selectedVideo.id);
 
@@ -122,13 +123,13 @@ export default function OrbiVideoSection() {
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-4 py-2 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-cyan-100 shadow-[0_0_35px_rgba(34,211,238,0.12)] backdrop-blur-2xl">
             <Video className="h-3.5 w-3.5" aria-hidden="true" />
-            ORBI en Video / YouTube Embed
+            ORBI en video
           </div>
           <h2 className="mt-6 font-space text-4xl font-black tracking-tight text-white sm:text-5xl">
             Mira ORBI sin salir de la web.
           </h2>
           <p className="mt-5 text-base leading-8 text-slate-300 sm:text-lg">
-            Los videos se reproducen directamente desde YouTube dentro de la página. La web se mantiene liviana, el canal gana visualización y el visitante no pierde el contexto de ORBI.
+            Elige una presentación oficial y carga el reproductor cuando quieras verla. YouTube solo se conecta si tú lo decides.
           </p>
         </div>
 
@@ -151,7 +152,7 @@ export default function OrbiVideoSection() {
 
               <div className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-slate-950/80 shadow-2xl shadow-cyan-950/30">
                 <div className="aspect-video">
-                  <iframe
+                  {playing===selectedVideo.youtubeId ? <iframe
                     key={selectedVideo.youtubeId}
                     src={getEmbedUrl(selectedVideo.youtubeId)}
                     title={selectedVideo.title}
@@ -159,7 +160,7 @@ export default function OrbiVideoSection() {
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     loading="lazy"
-                  />
+                  /> : <button className="season-video-placeholder" onClick={()=>setPlaying(selectedVideo.youtubeId)}><span><Play className="inline mr-2" size={18}/> Cargar video de YouTube</span></button>}
                 </div>
               </div>
 

@@ -104,7 +104,7 @@ export const competitionContent = {
       plannedMetadata: "English title, description, canonical and hreflang relationship.",
     },
     {
-      path: "/projects/orbi-PVMetrics",
+      path: "/projects/orbi-pvmetrics",
       objective: "Ficha técnica reutilizable del producto.",
       audience: "Technical evaluators and product reviewers.",
       status: "existing",
@@ -387,7 +387,7 @@ export const competitionContent = {
       title: "ORBI PVMetrics IA | Technical Product Profile",
       description:
         "Ficha técnica pública de ORBI PVMetrics IA para evaluación técnica, límites de IA y relación con Climate Recovery Edition.",
-      canonical: "https://orbiecosystem.vercel.app/projects/orbi-PVMetrics",
+      canonical: "https://orbiecosystem.vercel.app/projects/orbi-pvmetrics",
     },
   },
   claims: [

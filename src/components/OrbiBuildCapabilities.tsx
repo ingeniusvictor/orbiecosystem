@@ -116,7 +116,7 @@ export default function OrbiBuildCapabilities() {
         </div>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <a href="mailto:ing.vmlp.chile@gmail.com?subject=Consulta%20desde%20ORBI%20Ecosystem&body=Hola%20ORBI%20Ecosystem,%20quiero%20conversar%20sobre%20una%20idea,%20proceso%20o%20soluci%C3%B3n%20que%20podr%C3%ADan%20ayudarme%20a%20construir." className="orbitron-primary-action">
+          <a href="/contacto" className="orbitron-primary-action">
             Solicitar diagnóstico
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>

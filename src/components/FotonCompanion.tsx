@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Bot, Compass, Mail, MessageCircle, Play, Sparkles, X, Zap } from "lucide-react";
+import { useFotonModel } from "../hooks/useFotonModel";
 import FotonGuidedChat from "./FotonGuidedChat";
 
 interface FotonCompanionProps {
@@ -56,7 +57,7 @@ const SECTION_MESSAGES = [
     message: "ORBI no es una página estática: es una plataforma que irá creciendo por módulos y lanzamientos.",
   },
   {
-    id: "contacto",
+    id: "season-one-final-cta",
     label: "Contacto",
     title: "Listo para conversar.",
     message: "Desde aquí puedes conectar con ORBI Ecosystem y explorar una colaboración, piloto o solución a medida.",
@@ -68,38 +69,13 @@ const DEFAULT_MESSAGE = SECTION_MESSAGES[0];
 export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompanionProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [isMinimized, setIsMinimized] = useState(true);
-  const [modelViewerReady, setModelViewerReady] = useState(false);
+  const {ready:modelViewerReady,failed:loaderFailed}=useFotonModel(isOpen && !isMinimized);
   const [modelFailed, setModelFailed] = useState(false);
   const [orbitAngle, setOrbitAngle] = useState(CENTER_LOOK_ORBIT);
-  const [activeSectionId, setActiveSectionId] = useState(DEFAULT_MESSAGE.id);
+  const [activeSectionId, setActiveSectionId] = useState<string>(DEFAULT_MESSAGE.id);
   const [selectedQuestionId, setSelectedQuestionId] = useState("que-es-orbi");
   const [isManualControlActive, setIsManualControlActive] = useState(false);
   const manualControlTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const customElementsRegistry = window.customElements;
-
-    if (customElementsRegistry.get("model-viewer")) {
-      setModelViewerReady(true);
-      return;
-    }
-
-    const existingScript = document.querySelector<HTMLScriptElement>('script[data-orbi-model-viewer="true"]');
-
-    if (existingScript) {
-      existingScript.addEventListener("load", () => setModelViewerReady(true), { once: true });
-      existingScript.addEventListener("error", () => setModelFailed(true), { once: true });
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.type = "module";
-    script.src = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
-    script.dataset.orbiModelViewer = "true";
-    script.onload = () => setModelViewerReady(true);
-    script.onerror = () => setModelFailed(true);
-    document.head.appendChild(script);
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -122,22 +98,6 @@ export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompani
   };
 
   useEffect(() => {
-    if (!modelViewerReady || modelFailed || isManualControlActive) {
-      return;
-    }
-
-    const lookSequence = [LEFT_LOOK_ORBIT, CENTER_LOOK_ORBIT, RIGHT_LOOK_ORBIT, CENTER_LOOK_ORBIT];
-    let sequenceIndex = 0;
-
-    const lookAroundTimer = window.setInterval(() => {
-      sequenceIndex = (sequenceIndex + 1) % lookSequence.length;
-      setOrbitAngle(lookSequence[sequenceIndex]);
-    }, 6200);
-
-    return () => window.clearInterval(lookAroundTimer);
-  }, [modelViewerReady, modelFailed, isManualControlActive]);
-
-  useEffect(() => {
     const sectionElements = SECTION_MESSAGES.map((section) => document.getElementById(section.id)).filter(
       (element): element is HTMLElement => Boolean(element),
     );
@@ -154,6 +114,7 @@ export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompani
 
         if (visibleEntry?.target.id) {
           setActiveSectionId(visibleEntry.target.id);
+          if (!isManualControlActive) setOrbitAngle((SECTION_MESSAGES.findIndex(s=>s.id===visibleEntry.target.id)%3-1)*25);
         }
       },
       {
@@ -166,7 +127,7 @@ export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompani
     sectionElements.forEach((element) => observer.observe(element));
 
     return () => observer.disconnect();
-  }, []);
+  }, [isManualControlActive]);
 
   if (!isOpen) {
     return null;
@@ -190,7 +151,7 @@ export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompani
   };
 
   const goToContact = () => {
-    window.location.href = "mailto:ing.vmlp.chile@gmail.com?subject=Contacto%20desde%20ORBI%20Ecosystem&body=Hola%20ORBI%20Ecosystem%2C%20quiero%20conversar%20sobre%20una%20soluci%C3%B3n%20o%20colaboraci%C3%B3n.";
+    window.location.href = "/contacto";
   };
 
   const glassActionClass =
@@ -205,11 +166,11 @@ export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompani
         <span className="absolute inset-2 rounded-full bg-yellow-300/15 blur-2xl" aria-hidden="true" />
         <span className="absolute inset-4 rounded-full border border-yellow-300/12" aria-hidden="true" />
 
-        {modelViewerReady && !modelFailed ? (
+        {modelViewerReady && !modelFailed && !loaderFailed ? (
           React.createElement("model-viewer", {
             src: FOTON_MODEL_SRC,
             alt: "Modelo 3D de ORBI FOTON",
-            className: "relative z-10 h-full w-full animate-[orbi-foton-float_7.8s_ease-in-out_infinite]",
+            className: "relative z-10 h-full w-full",
             "camera-orbit": `${orbitAngle}deg 72deg 105%`,
             "min-camera-orbit": "-90deg 62deg 105%",
             "max-camera-orbit": "90deg 82deg 105%",
@@ -229,7 +190,7 @@ export default function FotonCompanion({ onNavigate, onPlayVideo }: FotonCompani
           })
         ) : (
           <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.07] text-yellow-200 shadow-2xl shadow-yellow-950/20 ring-1 ring-yellow-100/10 backdrop-blur-2xl lg:h-16 lg:w-16">
-            <Bot className="h-7 w-7 lg:h-8 lg:w-8" aria-hidden="true" />
+            <img src="/assets/models/foton-poster.webp" alt="" className="h-full w-full object-cover scale-150" width="64" height="64" />
           </div>
         )}
 

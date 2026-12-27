@@ -1,3 +1,5 @@
+import { GameCollage } from "./DivisionVisual";
+import { divisions } from "../content/routes";
 import { ArrowRight, Briefcase, Code2, Gamepad2, GraduationCap, Home, Moon, Newspaper, Sparkles, Zap } from "lucide-react";
 
 interface DivisionPresentation {
@@ -28,7 +30,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Development System es la división dedicada a diseñar, construir y evolucionar software, automatizaciones, agentes de inteligencia artificial, conectores, prototipos, paneles web y sistemas internos. Su objetivo es transformar necesidades reales en herramientas funcionales, evitando la teoría excesiva y priorizando soluciones que se puedan probar, mostrar y escalar.",
     imageLabel: "Software / APIs / Agentes IA",
-    imagePath: "/assets/divisions/orbi-development-system.png",
+    imagePath: "/assets/divisions/orbi-development-system.webp",
     imageAlt: "Presentación visual de ORBI Development System",
     icon: "code",
     accent: "from-violet-500 via-cyan-400 to-blue-500",
@@ -52,7 +54,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Corporate System reúne las soluciones orientadas al mundo empresarial: control operacional, documentos, inspecciones, mantenimiento, datos, reportes, productividad y asistentes especializados. Su foco es llevar inteligencia artificial y automatización a procesos donde todavía se pierde tiempo en tareas manuales, reportes repetitivos o información dispersa.",
     imageLabel: "Empresas / Operación / Datos",
-    imagePath: "/assets/divisions/orbi-corporate-system.png",
+    imagePath: "/assets/divisions/orbi-corporate-system.webp",
     imageAlt: "Presentación visual de ORBI Corporate System",
     icon: "briefcase",
     accent: "from-emerald-500 via-cyan-400 to-teal-500",
@@ -76,7 +78,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Academy es la división educativa del ecosistema. Su misión es transformar conocimiento técnico en contenido simple, visual y útil para todo público. Aquí viven series como Solar Academy, microcontenidos, explicaciones desde cero y rutas de aprendizaje que conectan tecnología, energía, IA y emprendimiento.",
     imageLabel: "Educación / Shorts / Microlearning",
-    imagePath: "/assets/divisions/orbi-academy.png",
+    imagePath: "/assets/divisions/orbi-academy.webp",
     imageAlt: "Presentación visual de ORBI Academy",
     icon: "graduation",
     accent: "from-amber-400 via-cyan-400 to-emerald-400",
@@ -100,7 +102,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Servicios Fotovoltaicos conecta el ecosistema con necesidades energéticas concretas: sistemas solares para viviendas, soluciones híbridas, off-grid, bombeo rural, evaluación técnica, instalación y acompañamiento. Es la línea que convierte el conocimiento solar en proyectos aplicables para hogares, parcelas y pequeños negocios.",
     imageLabel: "Solar / Bombeo / Terreno",
-    imagePath: "/assets/divisions/orbi-solar-services.png",
+    imagePath: "/assets/divisions/orbi-solar-services.webp",
     imageAlt: "Presentación visual de ORBI Servicios Fotovoltaicos",
     icon: "solar",
     accent: "from-lime-400 via-yellow-300 to-cyan-400",
@@ -124,7 +126,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Automatización Inteligente del Hogar se enfoca en transformar espacios cotidianos con tecnología simple y útil: interruptores smart, iluminación inteligente, integración con Alexa, escenas, rutinas, confort, eficiencia y configuración técnica. Su valor está en hacer que la domótica sea práctica, comprensible y cercana.",
     imageLabel: "Domótica / Alexa / Hogar conectado",
-    imagePath: "/assets/divisions/orbi-home-automation.png",
+    imagePath: "/assets/divisions/orbi-home-automation.webp",
     imageAlt: "Presentación visual de ORBI Automatización Inteligente del Hogar",
     icon: "home",
     accent: "from-cyan-400 via-blue-500 to-violet-500",
@@ -148,7 +150,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Sleep Frequencies nace como una línea de bienestar digital dentro del ecosistema. Su propósito es crear frecuencias, ambientes sonoros y piezas audiovisuales para descansar en un mundo saturado de información. No reemplaza soluciones médicas; es un espacio creativo gratuito para acompañar momentos de calma, sueño, concentración o desconexión.",
     imageLabel: "Bienestar / Frecuencias / Descanso",
-    imagePath: "/assets/divisions/orbi-sleep-frequencies.png",
+    imagePath: "/assets/divisions/orbi-sleep-frequencies.webp",
     imageAlt: "Presentación visual de ORBI Sleep Frequencies",
     icon: "moon",
     accent: "from-blue-500 via-indigo-400 to-fuchsia-400",
@@ -172,7 +174,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Game System es la división creativa orientada a videojuegos, narrativa, mundos interactivos, prototipos lúdicos y experiencias gamificadas. Su objetivo es convertir ideas, personajes y sistemas del universo ORBI en experiencias jugables o interactivas que puedan enseñar, entretener y expandir la identidad de marca.",
     imageLabel: "Gaming / Mundos / Experiencias",
-    imagePath: "/assets/divisions/orbi-game-system.png",
+    imagePath: "/assets/divisions/orbi-game-system.webp",
     imageAlt: "Presentación visual de ORBI Game System",
     icon: "gamepad",
     accent: "from-blue-500 via-cyan-400 to-violet-500",
@@ -196,7 +198,7 @@ const divisionPresentations: DivisionPresentation[] = [
     description:
       "ORBI Radar IA & Tecnología funciona como el frente de información, análisis y divulgación del ecosistema. Su misión es investigar avances, filtrar ruido, explicar herramientas, detectar oportunidades y transformar tendencias tecnológicas en contenido comprensible para profesionales, estudiantes, empresas y emprendedores.",
     imageLabel: "IA / Noticias / Tendencias",
-    imagePath: "/assets/divisions/orbi-radar-ia-tecnologia.png",
+    imagePath: "/assets/divisions/orbi-radar-ia-tecnologia.webp",
     imageAlt: "Presentación visual de ORBI Radar IA y Tecnología",
     icon: "radar",
     accent: "from-cyan-400 via-blue-500 to-sky-400",
@@ -290,12 +292,12 @@ export default function OrbiDivisionPresentations() {
                   <div className={`absolute inset-0 bg-gradient-to-br ${division.accent} opacity-18`} aria-hidden="true" />
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_14%,rgba(255,255,255,0.18),transparent_24%),linear-gradient(180deg,rgba(2,6,23,0.02),rgba(2,6,23,0.82))]" aria-hidden="true" />
                   <div className="relative z-10 flex min-h-[280px] items-center justify-center p-3 sm:min-h-[360px] sm:p-4 lg:min-h-[430px] xl:min-h-full xl:p-5">
-                    <img
+                    {division.id === "games" || division.id === "game" ? <GameCollage/> : <img
                       src={division.imagePath}
                       alt={division.imageAlt}
-                      loading={index < 2 ? "eager" : "lazy"}
+                      loading="lazy"
                       className="mx-auto h-auto w-full max-w-[94%] max-h-[260px] object-contain opacity-95 drop-shadow-2xl transition duration-500 hover:scale-[1.01] sm:max-h-[340px] lg:max-h-[410px] xl:max-h-[520px]"
-                    />
+                    />}
                   </div>
                   <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent p-4 sm:p-6">
                     <div className="flex flex-wrap items-center gap-3">
@@ -326,7 +328,7 @@ export default function OrbiDivisionPresentations() {
                     <p className="mt-4 max-w-2xl text-base font-bold leading-7 text-cyan-50/90">{division.subtitle}</p>
                     <p className="mt-6 text-sm leading-8 text-slate-300 sm:text-base">{division.description}</p>
 
-                    <div className="mt-8 grid gap-5 md:grid-cols-2">
+                    <details className="mt-6"><summary>Ver capacidades, público y proyección</summary><div className="mt-8 grid gap-5 md:grid-cols-2">
                       <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
                         <h4 className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-white">Pilares</h4>
                         <div className="mt-4 flex flex-wrap gap-2">
@@ -361,13 +363,13 @@ export default function OrbiDivisionPresentations() {
                       <p className="mt-4 text-sm leading-7 text-slate-300">{division.projection}</p>
                     </div>
 
-                    <div className="mt-7 flex flex-wrap gap-3">
+                    </details><div className="mt-7 flex flex-wrap gap-3">
                       <a href={`#${division.videoAnchor}`} className="orbitron-primary-action">
                         Ver video relacionado
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </a>
-                      <a href="#proyectos" className="orbitron-secondary-action">
-                        Ver catálogo técnico
+                      <a href={divisions.find(d=>d.id===(division.id==="automation"?"services":division.id==="game"?"games":division.id==="radar"?"academy":division.id))?.path ?? "#proyectos"} className="orbitron-secondary-action">
+                        Explorar proyectos y recursos
                         <Sparkles className="h-4 w-4" aria-hidden="true" />
                       </a>
                     </div>

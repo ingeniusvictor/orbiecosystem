@@ -37,7 +37,7 @@ export default function FinalCTA({ onNavigate }: FinalCTAProps) {
 
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
-                  href={`mailto:ing.vmlp.chile@gmail.com?subject=${contactSubject}&body=${contactBody}`}
+                  href={`/contacto`}
                   className="orbitron-primary-action"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />

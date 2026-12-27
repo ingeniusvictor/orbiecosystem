@@ -1,0 +1,77 @@
+{
+  "contract": "DESIGN.md",
+  "targetViewports": [
+    "320x720",
+    "360x800",
+    "390x844",
+    "768x1024",
+    "1366x768",
+    "1920x1080"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "4 páginas revisadas con axe a 1366 px (0 infracciones detectadas); teclado, índice de anclas, etiquetas, controles nativos, estado de copia y movimiento reducido. No certificación WCAG."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "20 páginas × 6 tamaños; 120/120 sin desborde ni errores. Inspección visual de portadas y contenido."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "Contenido estático y plantillas locales, sin peticiones de datos."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "Plantillas predefinidas; no se recaba información."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Clipboard rechazado activa selección manual; 404 HTTP y recuperación."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Contacto sin correo empresarial; canales confirmados sin inventar disponibilidad."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Copia real, sin envío de mensaje, enlaces, prerender y navegación."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "Copia denegada se recupera con selección manual; plataformas externas pueden pedir sesión."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "320x720",
+      "artifact": "ORBI_Contacto_320.jpg",
+      "observation": "Portada legible, CTA auténtica e interfaz sin scroll horizontal."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "ORBI_Contacto_360.jpg",
+      "observation": "Portada legible, CTA auténtica e interfaz sin scroll horizontal."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "ORBI_Institucional_390.jpg",
+      "observation": "Portada legible, CTA auténtica e interfaz sin scroll horizontal."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "ORBI_Contacto_768.jpg",
+      "observation": "Portada legible, CTA auténtica e interfaz sin scroll horizontal."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "ORBI_Institucional_1366.jpg",
+      "observation": "Portada legible, CTA auténtica e interfaz sin scroll horizontal."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "ORBI_Contacto_1920.jpg",
+      "observation": "Portada legible, CTA auténtica e interfaz sin scroll horizontal."
+    }
+  ]
+}

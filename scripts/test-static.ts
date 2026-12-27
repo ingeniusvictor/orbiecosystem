@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { divisionEditorial, developmentProjects, corporateProjects, serviceProjects, academyEditions, creativeEditions, digitalTwin, socialGuide, sleepTracks } from "../src/content/divisions";
 import { routes, divisions } from "../src/content/routes";
 import { games, gamePath, labConcepts } from "../src/content/games";
+import { channels, contactTopics } from "../src/content/contact";
 import { SITE_URL, PVMETRICS_PATH } from "../src/content/site";
 
 // Verify static files through a small test-only HTTP server, no SPA fallback.
@@ -101,10 +102,36 @@ try {
   for(const division of divisions) assert.ok(about.includes('href="'+division.path+'"'),division.title);
   assert.equal(Object.keys(divisionEditorial).length,5);
   console.log("PASS Academy sources, Sleep assets, About six divisions");
+  // Fase 5: contacto auténtico y legal por producto. Ningún formulario ni rastreador.
+  const contact=await (await fetch(base+"/contacto")).text();
+  const privacy=await (await fetch(base+"/privacidad")).text();
+  const terms=await (await fetch(base+"/terminos")).text();
+  const home=await (await fetch(base+"/")).text();
+  for(const channel of Object.values(channels)) {
+    assert.ok(contact.includes('href="'+channel.href+'"'),channel.name+" official channel");
+    assert.ok(home.includes('href="'+channel.href+'"'),channel.name+" footer");
+    assert.ok(home.includes('"sameAs":[')&&home.includes(channel.href),channel.name+" schema");
+  }
+  assert.ok(contact.includes('href="'+channels.facebook.message+'"'),"direct Messenger");
+  assert.ok(privacy.includes('href="'+channels.facebook.message+'"'),"privacy channel");
+  for(const t of contactTopics) assert.ok(contact.includes('value="'+t.id+'"'),t.id);
+  assert.ok(contact.includes('readOnly=""')&&contact.includes('role="status"'),"local composer");
+  assert.ok(!/<form\b|mailto:|<iframe\b|<script[^>]+src="https?:/i.test(contact),"no submission, invented email or external tracking script");
+  for(const g of games) {
+    assert.ok(privacy.includes('id="'+g.slug+'"')&&privacy.includes('href="'+gamePath(g)+'"'),g.name+" privacy");
+    assert.ok(terms.includes('href="'+gamePath(g)+'"'),g.name+" terms");
+  }
+  assert.ok(privacy.includes("IndexedDB")&&privacy.includes("No tiene publicidad")&&privacy.includes("Ley 19.628")&&privacy.includes("Ley 21.719"));
+  for(const html of [contact,privacy,terms]) {
+    assert.ok(!/ids?=ca-pub-|adsbygoogle|googletagmanager|google-analytics|fbq\(/i.test(html));
+    assert.ok(html.includes('name="robots" content="noindex, follow"'),"prelaunch legal route flag preserved");
+  }
+  console.log("PASS official contact channels, local composer, privacy per game, terms and no trackers");
   const legacy = await fetch(base+"/projects/orbi-PVMetrics", {redirect:"manual"});
   assert.equal(legacy.status, 301); assert.equal(legacy.headers.get("location"), PVMETRICS_PATH);
   const missing = await fetch(base+"/missing-test");
-  assert.equal(missing.status,404); assert.match(await missing.text(), /Página no encontrada/);
+  assert.equal(missing.status,404); const missingHtml=await missing.text(); assert.match(missingHtml, /Página no encontrada/);
+  assert.ok(missingHtml.includes("Volver al inicio")); for(const d of divisions) assert.ok(missingHtml.includes('href="'+d.path+'"'), "404 recovery "+d.title);
   const sitemap = await readFile("dist/sitemap.xml", "utf8");
   assert.ok(sitemap.includes(SITE_URL+PVMETRICS_PATH));
   assert.ok(!sitemap.includes("orbi-PVMetrics"));

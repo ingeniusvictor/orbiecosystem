@@ -1,0 +1,8 @@
+# ORBITRON — Fase 5
+Base exacta aprobada: d50cdda547b84658201d63657ac5cb3801455ce6 (árbol 6f675256b7c7008e10b150cffb8ffb3d7602547f).
+- Propósito: contacto real sin formulario falso, textos legales revisables y retorno útil ante 404. Público: visitantes, empresas, educadores, jugadores y cuidadores.
+- Dirección: continuidad ORBITRON, fondo nocturno, arte del núcleo ya aprobado como única pieza visual distintiva en Contacto/404; legal editorial con índice y contenido de lectura.
+- Acción principal: mensaje directo voluntario a página Facebook empresarial; Instagram alternativa y YouTube contenido. Plantillas de consulta sin captura de datos, editable al pegar en la red; copia voluntaria y selección manual si Clipboard API no existe. Sin backend, píxeles, cookies, analytics, SDK externos, listas de correo, pagos, agenda o envío automático.
+- Privacidad y términos: borradores para aprobación legal en PR, alcance y estados reales; distinguir sitio, demo DOCS y cada juego, con especial tratamiento Blocks Kids. No se ofrece asesoría legal ni certificación de cumplimiento. Derechos y canales acordados; sin publicar datos privados.
+- Sin enlaces sociales directos en fichas de juegos (especialmente Blocks Kids); pie corporativo de otras rutas con enlaces reales autorizados. Concurso y su ruta técnica sin modificación.
+- QA: 320/360/390/768/1366/1920; contenido SSR, 404 HTTP real, enlaces internos/anclas, controles de teclado, copia éxito/error, páginas sin rastreo ni anuncios de este sitio, contraste/lectura y movimiento reducido; capturas de las cuatro rutas. No dependencias nuevas.

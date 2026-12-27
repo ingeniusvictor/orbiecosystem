@@ -7,6 +7,7 @@ import { divisionEditorial, developmentProjects, corporateProjects, serviceProje
 import { routes, divisions } from "../src/content/routes";
 import { games, gamePath, labConcepts } from "../src/content/games";
 import { channels, contactTopics } from "../src/content/contact";
+import { showroomEntries, showroomKnowledge, findShowroomEntries } from "../src/content/showroom";
 import { SITE_URL, PVMETRICS_PATH } from "../src/content/site";
 
 // Verify static files through a small test-only HTTP server, no SPA fallback.
@@ -154,6 +155,21 @@ try {
     assert.ok(size<25_000_000,path+" Cloudflare maximum");
     if(path.endsWith(".mp4"))assert.ok(size<4_000_000&&size>1000,path+" playable video budget");
   }
+  const showroom = await (await fetch(base+"/showroom")).text();
+  assert.equal(new Set(showroomEntries.map(e=>e.id)).size,showroomEntries.length);
+  assert.equal(showroomKnowledge.length,showroomEntries.length);
+  assert.equal(findShowroomEntries("games","beta").length,3);
+  assert.ok(findShowroomEntries("all","fotovoltaico").some(e=>e.id==="orbi-pvmetrics-ia"));
+  assert.ok(home.includes('href="/showroom"')&&showroom.includes("Digital "));
+  for(const entry of showroomEntries){
+    assert.ok(showroom.includes('href="'+entry.href+'"'),entry.id+" public link");
+    const [path,anchor]=entry.href.split("#");
+    const page=await (await fetch(base+path)).text();
+    if(anchor)assert.ok(page.includes('id="'+anchor+'"'),entry.id+" valid anchor");
+    for(const media of entry.media)assert.ok((await stat("dist"+media.src)).size>1000,media.src);
+  }
+  for(const division of divisions)assert.ok((await (await fetch(base+division.path)).text()).includes('href="/showroom#'+division.id+'"'),division.id);
+  console.log("PASS showroom public records, all six division links, search, media and target anchors");
   // Cinematic navigation: corporate routes opt in; competition pages remain isolated.
   const transitionLink = 'href="/assets/cinema/route-transitions.css"';
   assert.ok(home.includes(transitionLink)&&home.includes('id="en-accion"'));

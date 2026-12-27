@@ -9,7 +9,7 @@ export default function CinematicShowcase({onPlay}:{onPlay:(id:string)=>void}) {
   const [expanded,setExpanded]=useState(false);
   return <section id="en-accion" className="orbi-section orbi-cinema">
     <div className="orbi-wrap">
-      <div className="orbi-section-head"><h2>ORBI <em>en acción.</em></h2><p>Seis divisiones, seis proyectos. Explora nuestras capturas, publicaciones y presentaciones originales.</p></div>
+      <div className="orbi-section-head"><h2>ORBI <em>en acción.</em></h2><p>Seis divisiones, seis proyectos. Explora nuestras capturas, publicaciones y presentaciones originales.</p><a className="orbi-action secondary" href="/showroom">Explorar Digital Showroom <ArrowRight size={18} aria-hidden="true"/></a></div>
       <div className="cinema-controls" role="group" aria-label="Elegir división para ver sus proyectos">
         {cinemaEntries.map((item,i)=><button key={item.division.id} type="button" className={`cinema-choice accent-${item.division.id}`} aria-pressed={selected===i} aria-controls="cinema-selection" onClick={()=>setSelected(i)}><span aria-hidden="true"/>{item.division.title}</button>)}
       </div>

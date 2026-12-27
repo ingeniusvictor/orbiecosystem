@@ -15,7 +15,8 @@
     "test:scenes": "node --import tsx scripts/qa-scenes.mjs",
     "preview:local": "node --import tsx scripts/release-server.mjs",
     "test:cinema": "node --import tsx scripts/qa-cinema.mjs",
-    "test:immersion": "node --import tsx scripts/qa-immersion.mjs"
+    "test:immersion": "node --import tsx scripts/qa-immersion.mjs",
+    "test:showroom": "node --import tsx scripts/qa-showroom.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",

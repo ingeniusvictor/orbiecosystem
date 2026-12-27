@@ -1,0 +1,20 @@
+# Phase 12 — ORBI Digital Showroom
+
+## Design and scope
+- Dedicated, prerendered `/showroom` route. Six direct links from division pages plus home and corporate footer. Existing world atlas, GLB, collage, application routes and competition experience are preserved.
+- A single public-only registry derives from the already reviewed division, editorial, audio and games registries. Search normalizes accents and matches terms across title, category, description, status and features. Each item links back to its canonical page; video/visual assets are reused without changing their attribution. Entries without project imagery do not purport to have a screenshot.
+- Editorial visual hierarchy: dark ORBI palette, existing colors by division, large headline, inspection stage, responsive archive cards. Touch-friendly filters, keyboard access, focus-return image and video dialogs, zero unsolicited media/model load. The filters scroll horizontally on small screens independently of the page. The catalogue and canonical links remain readable without JS.
+- Game System status is taken from the canonical registry (DASH closed test, Swarm/Serpent/Blocks beta, Chess development). The Blocks Kids showcase routes to its age-appropriate ficha; no new guide/chat/tracking in child detail. No new clients, metrics, releases, functionality claims or contact details.
+- No additional dependencies.
+
+## Phase 13 proposal — FOTON Local Intelligence (not implemented)
+Current FOTON uses the existing curated guide and local `/api/foton-chat` endpoint. This change introduces `showroomKnowledge` as a bounded public text registry, not a generative system. Phase 13 can derive evidence from that and the existing curated guide. The local assistant must not invent commercial availability, diagnosis, or benchmark results; prompt text must not grant tool permissions.
+
+Candidate: Qwen3.5-0.8B; official model https://huggingface.co/Qwen/Qwen3.5-0.8B and community ONNX WebGPU export https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX. Transformers.js WebGPU documentation https://huggingface.co/docs/transformers.js/guides/webgpu. Verify license, exact export, quantization and complete file sizes before publication. The 4-bit raw weight estimate (0.8B × 4 bits ≈ 400 MB decimal) is only an order-of-magnitude illustration, not measured bandwidth or runtime RAM; multimodal components and runtime increase footprint.
+
+1. Prototype independently, no auto-download: detect GPU and storage capability, require explicit opt-in with measured download size, progress, cancel, unload; use browser worker. Keep exact source links and an honest deterministic guide as fast fallback. No raw personal data, tools, external connectors or automatic actions.
+2. Retrieve a small number of relevant curated records on-device; use short context/output budgets; test Spanish responses and unknown/out-of-scope questions. Render output as text, constrain links to approved records, and never trust model output for state/actions. Do not imply arbitrary or current external knowledge; direct to official contacts when insufficient.
+3. Benchmark initial download, warm-up, generation latency, memory, thermal behavior, unsupported WebGPU and error recovery on the user's ASUS 4 GB, HP 6 GB and representative Android/iOS. Do not publish claims until measured.
+4. Existing CSP permits only same-origin connections and worker source; model hosting, WASM requirements and cross-origin isolation must be evaluated separately on an isolated lab route, not broadly loosened. No model is downloaded by this PR.
+5. Alternative pilot: Qwen in Ollama/llama.cpp on the user's machine; keep LAN only until a purpose-built secured backend (rate limits, abuse/privacy controls, auth as appropriate) and reliable hosting are available. Do not expose the local raw inference port. Server inference costs and uptime require separate approval. Vercel static preview is not a persistent inference server.
+6. WhatsApp/Meta remains a later independent integration with explicit authorization and proper credentials, not enabled by the assistant or this showroom.

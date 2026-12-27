@@ -1,0 +1,20 @@
+{
+  "contract": "README.md — full discoverable public catalogue, six division links, source-qualified media, reusable FOTON public text records, no unsolicited audiovisual download or added dependency.",
+  "targetViewports": ["390x844","1366x900"],
+  "accessibility": {"status":"pass","evidence":"Axe WCAG 2.0/2.1 A/AA on 390 and 1366; native dialog, Escape and focus restoration, search status, keyboard focus on inspected entry and reduced motion."},
+  "responsive": {"status":"pass","evidence":"Chromium tested 320, 390, 768, 1024, 1366 width without document overflow, with visual inspection at mobile and desktop; small-screen controls scroll independently."},
+  "contentStates": {
+    "loading":{"status":"not-applicable","reason":"Catalogue data is compiled and prerendered; video is only created on explicit selection, no initial model or soundtrack requests."},
+    "empty":{"status":"pass","evidence":"Search with no matches displayed a reset action that restored all 35 records and focused the field."},
+    "error":{"status":"pass","evidence":"Image dialog failed-request handling provides a status message and retains the original game ficha link."},
+    "partial":{"status":"pass","evidence":"Entries without verified project images are text cards; inspection stage clearly labels division identity imagery rather than calling it a functional screenshot. All canonical links render with JavaScript disabled."},
+    "success":{"status":"pass","evidence":"35 records, six deep-linked filters, search, inspection, gallery navigation, enlarged image, original DOCS and Academy videos, no autoplay."},
+    "permission":{"status":"not-applicable","reason":"No privileged browser APIs, auth, local model download, external connector or visitor data collection introduced."}
+  },
+  "renderedEvidence":[
+    {"viewport":"1366x900","artifact":"showroom-1366.webp","observation":"Large editorial heading, count, filters and original DASH project image. Compressed from 1366x900 capture."},
+    {"viewport":"390x844","artifact":"showroom-390.webp","observation":"Compact header and two-row scrollable filters, search and first original image within one screen."},
+    {"viewport":"1366x900","artifact":"stage-1366.webp","observation":"Corporate PVMetrics screenshot with synthetic data caption, precise product status and canonical links. Compressed from 1366x900 capture."},
+    {"viewport":"390x844","artifact":"stage-390.webp","observation":"DASH mobile artwork, gallery controls, closed-test status and canonical game ficha."}
+  ]
+}

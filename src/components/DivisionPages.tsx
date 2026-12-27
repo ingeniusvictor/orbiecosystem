@@ -70,6 +70,7 @@ export function DivisionPage({division}:{division:DivisionRoute}) {
   return <article className={`division-page accent-${id} division-page-${id}`}>
     <DivisionHero division={division} id={id}/>
     <DivisionJumpNav id={id}/>
+    <div className="division-project-actions" style={{marginBlock:"18px"}}><a className="orbi-action secondary" href={"/showroom#"+id}>Explorar esta división en el Showroom <ArrowRight size={17} aria-hidden="true"/></a></div>
     <section id="explorar" className="division-section">
       {id!=="sleep"&&<DivisionExplorer id={id}/>}
       {id==="sleep"&&<><SectionHeading title={data.sectionTitle} text={data.sectionLead}/><SleepListeningRoom/><aside className="division-notice"><Headphones size={23} aria-hidden="true"/><div><h3>Escucha a tu ritmo</h3><p>Los números de frecuencia son parte del nombre creativo de la colección. Estas piezas son experiencias sonoras; no sustituyen tratamiento médico ni garantizan resultados sobre el sueño.</p></div></aside></>}

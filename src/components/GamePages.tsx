@@ -38,6 +38,7 @@ export function GameCatalog() {
     <section id="catalogo" className="game-section game-catalog-section">
       <div className="game-section-heading"><div><p className="game-genre">Multiverso ORBI</p><h2>Elige tu experiencia.</h2></div><p>Acción, táctica, arcade y construcción libre. Descubre qué hace único a cada mundo.</p></div>
       <GameWorldSelector games={main}/>
+      <a className="orbi-action secondary" style={{marginTop:"18px"}} href="/showroom#games">Explorar juegos en el Showroom <ArrowUpRight size={18} aria-hidden="true"/></a>
     </section>
     <DivisionScene id="games"/>
     {development.length > 0 && <section className="game-section">

@@ -1,3 +1,4 @@
+import { useFotonModel } from "../hooks/useFotonModel";
 import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, Bot, BrainCircuit, Cpu, Play, RefreshCw, Send, ShieldCheck, Zap } from "lucide-react";
 import { Message } from "../types";
@@ -18,12 +19,12 @@ const capabilityCards = [
     icon: Bot,
   },
   {
-    title: "Web Search Ready",
+    title: "Búsqueda web · futura",
     description: "Arquitectura preparada para conectar Exa, Brave, Google Programmable Search u otro proveedor de búsqueda web.",
     icon: BrainCircuit,
   },
   {
-    title: "Notion / MCP Ready",
+    title: "Notion / MCP · futuro",
     description: "Diseñada para conectar una base interna tipo Notion y herramientas MCP sin mezclar lógica dentro del widget flotante.",
     icon: ShieldCheck,
   },
@@ -43,9 +44,9 @@ function modeLabel(mode: FotonAssistantResponse["mode"]) {
     case "orbi_knowledge":
       return "ORBI Knowledge";
     case "web_search":
-      return "Web Search Ready";
+      return "Búsqueda web · futura";
     case "notion_knowledge":
-      return "Notion / MCP Ready";
+      return "Notion / MCP · futuro";
     case "contact":
       return "Contacto";
     default:
@@ -73,7 +74,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
     {
       role: "assistant",
       content:
-        "Hola, soy Orbi Foton Prime. Esta es la consola principal para consultas más completas. El widget flotante solo entrega orientación rápida; aquí debe vivir la capa conectada a ORBI Knowledge, Web Search, Exa, Notion y MCP.",
+        "Hola, soy FOTON Prime. Puedo orientarte sobre el universo ORBI, sus divisiones y soluciones. Las conexiones externas y WhatsApp todavía no están activas.",
       timestamp: new Date(),
     },
   ]);
@@ -81,7 +82,8 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [modelViewerReady, setModelViewerReady] = useState(false);
+  const [avatarEnabled,setAvatarEnabled]=useState(false);
+  const {ready:modelViewerReady,failed:loaderFailed}=useFotonModel(avatarEnabled);
   const [modelFailed, setModelFailed] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -101,33 +103,9 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
     });
   }, [messages, isLoading, prefersReducedMotion]);
 
-  useEffect(() => {
-    const customElementsRegistry = window.customElements;
-
-    if (customElementsRegistry.get("model-viewer")) {
-      setModelViewerReady(true);
-      return;
-    }
-
-    const existingScript = document.querySelector<HTMLScriptElement>('script[data-orbi-model-viewer="true"]');
-
-    if (existingScript) {
-      existingScript.addEventListener("load", () => setModelViewerReady(true), { once: true });
-      existingScript.addEventListener("error", () => setModelFailed(true), { once: true });
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.type = "module";
-    script.src = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
-    script.dataset.orbiModelViewer = "true";
-    script.onload = () => setModelViewerReady(true);
-    script.onerror = () => setModelFailed(true);
-    document.head.appendChild(script);
-  }, []);
-
   const handleSendMessage = async (textToSend: string) => {
-    if (!textToSend.trim() || isLoading) {
+    setAvatarEnabled(true);
+    if (!textToSend.trim() || textToSend.length > 500 || isLoading) {
       return;
     }
 
@@ -193,7 +171,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
   const renderFotonPrimeAvatar = () => (
     <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-cyan-300/25 bg-slate-950 text-cyan-100 shadow-[0_0_26px_rgba(34,211,238,0.16)] ring-1 ring-white/10">
       <span className="absolute inset-0 bg-[radial-gradient(circle_at_35%_18%,rgba(255,255,255,0.18),transparent_36%),radial-gradient(circle_at_70%_80%,rgba(34,211,238,0.18),transparent_42%)]" aria-hidden="true" />
-      {modelViewerReady && !modelFailed ? (
+      {modelViewerReady && !modelFailed && !loaderFailed ? (
         React.createElement("model-viewer", {
           src: FOTON_MODEL_SRC,
           alt: "Mini avatar 3D de ORBI FOTON",
@@ -210,7 +188,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
           onError: () => setModelFailed(true),
         })
       ) : (
-        <Bot className="relative z-10 h-5 w-5" aria-hidden="true" />
+        <img src="/assets/models/foton-poster.webp" alt="" className="relative z-10 h-full w-full object-cover scale-150" width="48" height="48" />
       )}
     </div>
   );
@@ -227,22 +205,17 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
             <div className="space-y-5">
               <div className="orbitron-chip inline-flex">
                 <Cpu className="h-3.5 w-3.5" />
-                <span>FOTON PRIME / MAIN ASSISTANT CONSOLE</span>
+                <span>FOTON Prime · Asistente ORBI</span>
               </div>
               <div className="space-y-4">
-                <h2 className="orbitron-title max-w-3xl">La consola principal para preguntas complejas y conectores ORBI.</h2>
+                <h2 className="orbitron-title max-w-3xl">Conversa con FOTON Prime.</h2>
                 <p className="orbitron-subtitle max-w-2xl">
-                  El widget flotante queda como preview rápido. Las consultas extensas, búsqueda web, Exa, Notion, MCP y futuras conexiones de IA deben vivir aquí, en FOTON Prime.
+                  Consulta las divisiones y descubre por dónde comenzar. La base pública de ORBI está disponible; búsqueda web, información privada y WhatsApp se mantienen pendientes de activación.
                 </p>
               </div>
             </div>
 
-            <SectionVideo
-              src="/assets/videos/orbi-chatbox-ia-core.mp4"
-              title="ORBI CHATBOX IA CORE"
-              className="max-w-2xl"
-              videoClassName="aspect-video object-cover"
-            />
+            <button type="button" className="season-video-placeholder aspect-video rounded-2xl" onClick={()=>onPlayVideo?.("foton-prime")}><span><Play size={18} className="inline mr-2"/> Ver presentación FOTON</span></button>
 
             <div className="grid gap-3 sm:grid-cols-3">
               {capabilityCards.map((card) => {
@@ -322,7 +295,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
                   >
                     <p className="whitespace-pre-line text-xs leading-6 sm:text-sm sm:leading-7">{message.content}</p>
                     <div className={`mt-3 font-mono text-[9px] ${message.role === "user" ? "text-violet-100" : "text-slate-500"}`}>
-                      {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      {message.role === "assistant" ? "FOTON" : "Tú"}
                     </div>
                   </div>
                 </div>
@@ -369,7 +342,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
                   aria-label="Pregunta para Orbi Foton Prime"
                   type="text"
                   placeholder="Pregunta larga para FOTON Prime, Exa, Notion o MCP..."
-                  value={input}
+                  value={input} maxLength={500}
                   onChange={(event) => setInput(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {

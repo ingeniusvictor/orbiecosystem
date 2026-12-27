@@ -52,9 +52,9 @@ export const fotonGuidedAnswers: GuidedAnswer[] = [
     question: "¿Cómo contacto a ORBI?",
     answer:
       "Puedes contactar a ORBI para conversar sobre una idea, piloto, solución digital, automatización, contenido técnico, asesoría solar o colaboración.",
-    actionLabel: "Enviar correo",
+    actionLabel: "Enviar mensaje",
     actionHref:
-      "mailto:ing.vmlp.chile@gmail.com?subject=Consulta%20a%20ORBI%20FOTON&body=Hola%20ORBI%20Ecosystem,%20quiero%20conversar%20sobre%20una%20idea,%20servicio%20o%20soluci%C3%B3n.",
+      "/contacto",
   },
 ];
 

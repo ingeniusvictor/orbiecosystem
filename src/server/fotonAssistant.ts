@@ -118,7 +118,9 @@ function answerFromOrbiKnowledge(question: string): FotonAssistantResponse {
   let answer =
     "ORBI Ecosystem es un ecosistema tecnológico creado desde Chile para convertir ideas, necesidades y procesos reales en soluciones digitales, contenido técnico, automatización, inteligencia artificial, educación, energía solar, domótica, bienestar digital y experiencias interactivas.";
 
-  if (normalizedIncludes(q, ["automatizacion web", "automatizacion de procesos", "automacion web", "automatizar un web", "automatizar una web", "automatizar pagina", "flujo", "workflow", "webhook", "proceso manual"])) {
+  if (normalizedIncludes(q, ["divisiones","division"])) {
+    answer="ORBI cuenta con seis divisiones: Development System, Corporate System, Academy, Instalaciones y Servicios (solar y automatización), Sleep Frequencies y Game System. Radar IA es una línea editorial transversal.";
+  } else if (normalizedIncludes(q, ["automatizacion web", "automatizacion de procesos", "automacion web", "automatizar un web", "automatizar una web", "automatizar pagina", "flujo", "workflow", "webhook", "proceso manual"])) {
     answer =
       "Sí. ORBI puede ayudarte a automatizar una web convirtiéndola en una herramienta operativa, no solo en una vitrina.\n\nPodemos trabajar automatizaciones como:\n\n1. Formularios inteligentes para captar solicitudes, clientes o incidencias.\n2. Respuestas automáticas por correo o mensajes internos.\n3. Registro de datos en Google Sheets, Notion, base de datos o panel interno.\n4. Dashboards para revisar estados, contactos, tareas o métricas.\n5. Webhooks y APIs para conectar la web con otras herramientas.\n6. Asistentes IA para orientar visitantes, responder preguntas frecuentes o filtrar oportunidades.\n7. Flujos de seguimiento para ventas, soporte, reservas, postulaciones o procesos técnicos.\n\nEl primer paso recomendado es definir qué proceso manual quieres reemplazar: captar datos, responder consultas, generar reportes, ordenar solicitudes o conectar sistemas. Desde ahí ORBI puede proponer una versión MVP rápida y escalable.";
   } else if (normalizedIncludes(q, ["corporate", "empresa", "empresas", "corporativo"])) {
@@ -138,7 +140,7 @@ function answerFromOrbiKnowledge(question: string): FotonAssistantResponse {
       "ORBI Automatización Inteligente busca llevar domótica simple y útil al hogar: iluminación smart, control por voz, rutinas, escenas, configuración y soporte cercano.";
   } else if (normalizedIncludes(q, ["sleep", "frecuencia", "dormir", "descanso", "bienestar"])) {
     answer =
-      "ORBI Sleep Frequencies es la línea de bienestar digital de ORBI. Crea ambientes sonoros, frecuencias y experiencias audiovisuales gratuitas para descansar, desconectar y recuperar calma mental.";
+      "ORBI Sleep Frequencies es la línea de bienestar digital de ORBI. Crea ambientes sonoros, frecuencias y experiencias audiovisuales gratuitas para acompañar momentos de calma; no son tratamientos médicos.";
   } else if (normalizedIncludes(q, ["game", "juego", "videojuego", "gamificacion"])) {
     answer =
       "ORBI Game System es la división creativa para videojuegos, mundos interactivos, narrativa, personajes ORBI, experiencias lúdicas y aprendizaje gamificado.";
@@ -173,13 +175,13 @@ function answerFromContactMode(): FotonAssistantResponse {
   return {
     mode: "contact",
     answer:
-      "Para conversar con ORBI Ecosystem puedes enviar un correo indicando tu idea, proceso, necesidad técnica o tipo de solución que buscas. FOTON puede orientar el primer diagnóstico y derivar a contacto directo.",
+      "Para conversar con ORBI Ecosystem puedes enviar un mensaje directo desde la página de contacto indicando tu idea, proceso, necesidad técnica o tipo de solución que buscas. FOTON puede orientar el primer diagnóstico y derivar a contacto directo.",
     confidence: "high",
     status: "answered",
     suggestedActions: [
       {
-        label: "Enviar correo",
-        href: "mailto:ing.vmlp.chile@gmail.com?subject=Consulta%20desde%20FOTON&body=Hola%20ORBI%20Ecosystem,%20quiero%20conversar%20sobre%20una%20idea,%20proceso%20o%20soluci%C3%B3n.",
+        label: "Contactar por mensaje directo",
+        href: "/contacto",
       },
     ],
     sources: [
@@ -247,10 +249,11 @@ function answerFromFallback(question: string): FotonAssistantResponse {
   };
 }
 
-export async function createFotonAssistantResponse(request: FotonAssistantRequest): Promise<FotonAssistantResponse> {
+export async function createFotonAssistantResponse(request: FotonAssistantRequest, options={allowConnectors:true}): Promise<FotonAssistantResponse> {
   const question = request.question ?? "";
   const mode = classifyIntent(question);
 
+  if (!options.allowConnectors && (mode === "web_search" || mode === "notion_knowledge")) return {mode,answer:"La integración externa no está habilitada en esta vista previa. Puedo responder consultas sobre ORBI y orientar al contacto oficial.",confidence:"low",status:"needs_connector",suggestedActions:[{label:"Explorar divisiones",href:"/#divisiones"},{label:"Contacto",href:"/contacto"}],sources:[]};
   switch (mode) {
     case "orbi_knowledge":
       return answerFromOrbiKnowledge(question);

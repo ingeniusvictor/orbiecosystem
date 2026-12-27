@@ -1,10 +1,11 @@
 import type { ClimateLocale } from "./content/competition";
 
-const siteUrl = "https://orbiecosystem.vercel.app";
-const siteName = "ORBI Ecosystem SpA";
-const socialImageStatus = "SOCIAL IMAGE PENDING APPROVAL";
-const homeDescription =
-  "ORBI Ecosystem SpA desarrolla soluciones de inteligencia artificial, software, automatización, educación técnica, energía solar, domótica, bienestar digital y experiencias interactivas desde Rancagua, Chile.";
+import { SITE_URL as siteUrl, SITE_NAME, PVMETRICS_PATH } from "./content/site";
+import { getRoute, routes } from "./content/routes";
+import { games, gamePath } from "./content/games";
+import { channels } from "./content/contact";
+const siteName = SITE_NAME;
+const socialImageStatus = "SOCIAL IMAGE READY FOR REVIEW";
 
 export type SeoRouteMetadata = {
   lang: string;
@@ -36,24 +37,12 @@ const organization = {
   name: siteName,
   url: `${siteUrl}/`,
   foundingDate: "2026",
+  sameAs: Object.values(channels).map(channel=>channel.href),
   address: {
     "@type": "PostalAddress",
     addressLocality: "Rancagua",
-    addressRegion: "Región de O’Higgins",
     addressCountry: "CL",
   },
-  areaServed: ["Chile", "Latinoamérica"],
-  knowsAbout: [
-    "Inteligencia artificial",
-    "Software",
-    "Automatización",
-    "Agentes IA",
-    "Energía solar",
-    "Domótica",
-    "Educación técnica",
-    "Contenido digital",
-    "Experiencias interactivas",
-  ],
 };
 
 const website = {
@@ -61,35 +50,11 @@ const website = {
   "@type": "WebSite",
   name: "ORBI Ecosystem",
   url: `${siteUrl}/`,
-  description: homeDescription,
-  inLanguage: "es-CL",
   publisher: {
     "@type": "Organization",
     name: siteName,
     url: `${siteUrl}/`,
   },
-};
-
-const homeServiceCatalog = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  name: "Divisiones y capacidades de ORBI Ecosystem",
-  description:
-    "Portafolio de divisiones ORBI para software, IA, automatización, educación, energía solar, domótica, bienestar digital, gaming y radar tecnológico.",
-  itemListElement: [
-    "ORBI Development System",
-    "ORBI Corporate System",
-    "ORBI Academy",
-    "ORBI Servicios Fotovoltaicos",
-    "ORBI Automatización Inteligente",
-    "ORBI Sleep Frequencies",
-    "ORBI Game System",
-    "ORBI Radar IA & Tecnología",
-  ].map((name, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    name,
-  })),
 };
 
 const PVMetricsSoftwareApplication = {
@@ -109,12 +74,14 @@ const PVMetricsSoftwareApplication = {
 function createSocialMetadata({
   title,
   description,
-  url,
+  url, image,
 }: {
   title: string;
   description: string;
   url: string;
+  image?: string;
 }) {
+  image ??= siteUrl + "/assets/orbitron/social-orbi.jpg";
   return {
     openGraph: {
       title,
@@ -122,11 +89,13 @@ function createSocialMetadata({
       type: "website" as const,
       url,
       siteName,
+      ...(image ? { image } : {}),
     },
     twitter: {
       card: "summary_large_image" as const,
       title,
       description,
+      ...(image ? { image } : {}),
     },
   };
 }
@@ -137,26 +106,28 @@ const climateDescription =
 const routeMetadata = {
   home: {
     lang: "es",
-    title: "ORBI Ecosystem SpA | IA, Software, Automatización y Energía Solar",
-    description: homeDescription,
+    title: siteName,
+    description:
+      "ORBI Ecosystem SpA desarrolla software, inteligencia artificial y experiencias digitales desde Rancagua, Chile.",
     canonical: `${siteUrl}/`,
     ...createSocialMetadata({
-      title: "ORBI Ecosystem SpA | IA, Software y Automatización",
-      description: homeDescription,
+      title: siteName,
+      description:
+        "ORBI Ecosystem SpA desarrolla software, inteligencia artificial y experiencias digitales desde Rancagua, Chile.",
       url: `${siteUrl}/`,
     }),
-    structuredData: [organization, website, homeServiceCatalog],
+    structuredData: [organization, website],
     socialImageStatus,
   },
   climateRecovery: {
     es: {
       lang: "es",
-      title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
-      description: climateDescription,
+      title: "ORBI PVMetrics IA | Inteligencia para la recuperación climática",
+      description: "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar el mantenimiento y verificar la energía limpia recuperada.",
       canonical: `${siteUrl}/climate-recovery`,
       ...createSocialMetadata({
-        title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
-        description: climateDescription,
+        title: "ORBI PVMetrics IA | Inteligencia para la recuperación climática",
+        description: "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar el mantenimiento y verificar la energía limpia recuperada.",
         url: `${siteUrl}/climate-recovery`,
       }),
       alternates: [
@@ -191,12 +162,12 @@ const routeMetadata = {
     title: "ORBI PVMetrics IA | Technical Product Profile",
     description:
       "Ficha tecnica publica de ORBI PVMetrics IA para evaluacion tecnica, limites de IA y relacion con Climate Recovery Edition.",
-    canonical: `${siteUrl}/projects/orbi-PVMetrics`,
+    canonical: `${siteUrl}${PVMETRICS_PATH}`,
     ...createSocialMetadata({
       title: "ORBI PVMetrics IA | Technical Product Profile",
       description:
         "Ficha tecnica publica de ORBI PVMetrics IA para evaluacion tecnica, limites de IA y relacion con Climate Recovery Edition.",
-      url: `${siteUrl}/projects/orbi-PVMetrics`,
+      url: `${siteUrl}${PVMETRICS_PATH}`,
     }),
     structuredData: [
       {
@@ -223,11 +194,32 @@ export function getSeoRouteMetadata(route: "home" | "climateRecovery" | "PVMetri
   return routeMetadata[route];
 }
 
-export const seoPublicRoutes = [
-  `${siteUrl}/`,
-  `${siteUrl}/climate-recovery`,
-  `${siteUrl}/climate-recovery/en`,
-  `${siteUrl}/projects/orbi-PVMetrics`,
-] as const;
-
+export function getPathMetadata(path: string): SeoRouteMetadata {
+  const route = getRoute(path);
+  if (route.path === "/") return getSeoRouteMetadata("home");
+  if (route.path === "/climate-recovery") return getSeoRouteMetadata("climateRecovery", "es");
+  if (route.path === "/climate-recovery/en") return getSeoRouteMetadata("climateRecovery", "en");
+  if (route.path === PVMETRICS_PATH) return getSeoRouteMetadata("PVMetrics");
+  const url = siteUrl + route.path;
+  const title = route.title + " | " + siteName;
+  const game = games.find(item => gamePath(item) === route.path);
+  const structuredData: Record<string, unknown>[] = [{
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      {"@type": "ListItem", position: 1, name: "Inicio", item: siteUrl + "/"},
+      ...(game ? [{"@type": "ListItem", position: 2, name: "Game System", item: siteUrl + "/juegos"}] : []),
+      {"@type": "ListItem", position: game ? 3 : 2, name: route.title, item: url},
+    ],
+  }];
+  if (game) structuredData.push({
+    "@context": "https://schema.org", "@type": "VideoGame", name: game.name,
+    description: game.description.join(" "), genre: game.genre, url,
+    image: siteUrl + game.image, publisher: {"@type": "Organization", name: siteName},
+    ...(game.platforms.length ? { gamePlatform: game.platforms } : {}),
+  });
+  return {lang:"es", title, description: route.description, canonical: url,
+    ...createSocialMetadata({title, description: route.description, url, ...(game ? { image: siteUrl + game.socialImage } : route.path === "/juegos" ? { image: siteUrl + "/assets/games/social/game-system.jpg" } : {})}),
+    structuredData, socialImageStatus};
+}
+export const seoPublicRoutes = routes.filter(route => route.index !== false).map(route => siteUrl + route.path);
 export const seoSocialImageStatus = socialImageStatus;

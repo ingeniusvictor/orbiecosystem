@@ -1,6 +1,6 @@
-import { useFotonModel } from "../hooks/useFotonModel";
-import React, { useEffect, useRef, useState } from "react";
-import { AlertCircle, Bot, BrainCircuit, Cpu, Play, RefreshCw, Send, ShieldCheck, Zap } from "lucide-react";
+import AnimatedFoton, {type FotonState} from "./AnimatedFoton";
+import { useEffect, useRef, useState } from "react";
+import { AlertCircle, ArrowRight, Bot, BrainCircuit, Cpu, Play, RefreshCw, Send, ShieldCheck, Zap } from "lucide-react";
 import { Message } from "../types";
 import SectionVideo from "./SectionVideo";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
@@ -9,8 +9,6 @@ import type { FotonAssistantResponse } from "../server/fotonAssistant";
 interface FotonPrimeSectionProps {
   onPlayVideo?: (compId: string) => void;
 }
-
-const FOTON_MODEL_SRC = "/assets/models/orbi-foton.glb";
 
 const capabilityCards = [
   {
@@ -83,8 +81,8 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [avatarEnabled,setAvatarEnabled]=useState(false);
-  const {ready:modelViewerReady,failed:loaderFailed}=useFotonModel(avatarEnabled);
-  const [modelFailed, setModelFailed] = useState(false);
+  const [avatarPhase,setAvatarPhase]=useState<FotonState>("greeting");
+  const [avatarSignal,setAvatarSignal]=useState(0);
   const prefersReducedMotion = usePrefersReducedMotion();
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
@@ -104,11 +102,11 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
   }, [messages, isLoading, prefersReducedMotion]);
 
   const handleSendMessage = async (textToSend: string) => {
-    setAvatarEnabled(true);
     if (!textToSend.trim() || textToSend.length > 500 || isLoading) {
       return;
     }
 
+    setAvatarEnabled(true);setAvatarPhase("thinking");setAvatarSignal(v=>v+1);
     setError(null);
     const userMessage: Message = {
       role: "user",
@@ -145,11 +143,12 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
         timestamp: new Date(),
       };
 
+      setAvatarPhase(/^\s*(muchas )?gracias[!. ]*$/i.test(textToSend)?"thanks":assistantResponse.status==="answered"?"answer":"confused");setAvatarSignal(v=>v+1);
       setLastAssistantResponse(assistantResponse);
       setMessages((previous) => [...previous, assistantMessage]);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Fallo de conexión con Foton Prime.";
-      setError(message);
+      setError(message);setAvatarPhase("error");
     } finally {
       setIsLoading(false);
     }
@@ -165,31 +164,14 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
       },
     ]);
     setLastAssistantResponse(null);
-    setError(null);
+    setError(null);setAvatarPhase("greeting");setAvatarSignal(v=>v+1);
   };
 
   const renderFotonPrimeAvatar = () => (
     <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-cyan-300/25 bg-slate-950 text-cyan-100 shadow-[0_0_26px_rgba(34,211,238,0.16)] ring-1 ring-white/10">
       <span className="absolute inset-0 bg-[radial-gradient(circle_at_35%_18%,rgba(255,255,255,0.18),transparent_36%),radial-gradient(circle_at_70%_80%,rgba(34,211,238,0.18),transparent_42%)]" aria-hidden="true" />
-      {modelViewerReady && !modelFailed && !loaderFailed ? (
-        React.createElement("model-viewer", {
-          src: FOTON_MODEL_SRC,
-          alt: "Mini avatar 3D de ORBI FOTON",
-          className: "relative z-10 h-14 w-14",
-          "camera-orbit": "0deg 72deg 105%",
-          "field-of-view": "28deg",
-          "interaction-prompt": "none",
-          "disable-zoom": true,
-          "camera-controls": false,
-          "shadow-intensity": "0.45",
-          exposure: "1.05",
-          loading: "lazy",
-          reveal: "auto",
-          onError: () => setModelFailed(true),
-        })
-      ) : (
-        <img src="/assets/models/foton-poster.webp" alt="" className="relative z-10 h-full w-full object-cover scale-150" width="48" height="48" />
-      )}
+      <AnimatedFoton enabled={avatarEnabled} state={avatarPhase} signal={avatarSignal} className="relative z-10"/>
+
     </div>
   );
 
@@ -215,6 +197,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
               </div>
             </div>
 
+            <a className="orbi-action primary" href="/foton-lab"><BrainCircuit size={18} aria-hidden="true"/> Probar FOTON Local Intelligence <ArrowRight size={18} aria-hidden="true"/></a>
             <button type="button" className="season-video-placeholder aspect-video rounded-2xl" onClick={()=>onPlayVideo?.("foton-prime")}><span><Play size={18} className="inline mr-2"/> Ver presentación FOTON</span></button>
 
             <div className="grid gap-3 sm:grid-cols-3">
@@ -343,7 +326,7 @@ export default function FotonPrimeSection({ onPlayVideo }: FotonPrimeSectionProp
                   type="text"
                   placeholder="Pregunta larga para FOTON Prime, Exa, Notion o MCP..."
                   value={input} maxLength={500}
-                  onChange={(event) => setInput(event.target.value)}
+                  onChange={(event) => {setInput(event.target.value);setAvatarEnabled(true);setAvatarPhase(event.target.value?"listening":"idle");}}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       handleSendMessage(input);

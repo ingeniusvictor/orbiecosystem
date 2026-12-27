@@ -8,7 +8,10 @@ const root = resolve(process.env.ORBI_DIST || "dist");
 const config = JSON.parse(await readFile("vercel.json","utf8"));
 const common = Object.fromEntries(config.headers[0].headers.map(h=>[h.key,h.value]));
 const csp = config.headers[1].headers[0].value;
-const mime = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json",".xml":"application/xml",".txt":"text/plain; charset=utf-8",".webp":"image/webp",".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".svg":"image/svg+xml",".woff2":"font/woff2",".mp4":"video/mp4",".mp3":"audio/mpeg",".ogg":"audio/ogg",".vtt":"text/vtt"};
+const avatarCsp = config.headers.find(h=>h.source==="/foton-lab").headers[0].value;
+const avatarPages=new Set(["/","/divisiones/desarrollo","/divisiones/empresas","/divisiones/academy","/divisiones/instalaciones","/divisiones/sleep","/juegos","/foton-lab"]);
+const workerCsp = config.headers.find(h=>h.source==="/assets/foton-lab/:path*").headers[0].value;
+const mime = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json",".xml":"application/xml",".txt":"text/plain; charset=utf-8",".webp":"image/webp",".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".svg":"image/svg+xml",".woff2":"font/woff2",".mp4":"video/mp4",".mp3":"audio/mpeg",".ogg":"audio/ogg",".vtt":"text/vtt"};
 export function releaseServer({compression=true,security=true} = {}) {
   return createServer(async(req,res)=>{
     try {
@@ -23,9 +26,9 @@ export function releaseServer({compression=true,security=true} = {}) {
       let status=200;
       try{if((await stat(file)).isDirectory())file=resolve(file,"index.html");await stat(file);}
       catch{file=resolve(root,"404.html");status=404;}
-      const type=mime[extname(file)]||"application/octet-stream";
+      const type=extname(file)===".mjs"?"text/javascript; charset=utf-8":mime[extname(file)]||"application/octet-stream";
       let body=await readFile(file);
-      let headers={"Content-Type":type,...(security?common:{}),...(security&&!/^\/orbi-docs(?:\/|$)/.test(path)?{"Content-Security-Policy":csp}:{}),...(path.startsWith("/assets/build/")?{"Cache-Control":"public, max-age=31536000, immutable"}:{"Cache-Control":"no-cache"})};
+      let headers={"Content-Type":type,...(security?common:{}),...(security&&!/^\/orbi-docs(?:\/|$)/.test(path)?{"Content-Security-Policy":path.startsWith("/assets/foton-lab/")?workerCsp:avatarPages.has(path.replace(/\/$/,"")||"/")?avatarCsp:csp}:{}),...(path.startsWith("/assets/build/")?{"Cache-Control":"public, max-age=31536000, immutable"}:{"Cache-Control":"no-cache"})};
       const range = /^(?:bytes=)(\d+)-(\d*)$/.exec(req.headers.range||"");
       if(range&&status===200&&/^(video|audio)\//.test(type)){
         const start=Number(range[1]),end=Math.min(range[2]?Number(range[2]):body.length-1,body.length-1);

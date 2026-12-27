@@ -7,6 +7,7 @@ import "./orbitron-premium.css";
 import "./division-experience.css";
 import "./orbi-cinema.css";
 import "./showroom.css";
+import "./foton-lab.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing root element");
@@ -15,6 +16,7 @@ const entry = routeEntry(path);
 void (async () => {
   const load = async () => {
     if (entry === "home") return await import("./HomeApp");
+    if (entry === "foton") return await import("./FotonLabApp");
     if (entry === "competition") return await import("./CompetitionApp");
     return await import("./InteriorApp");
   };

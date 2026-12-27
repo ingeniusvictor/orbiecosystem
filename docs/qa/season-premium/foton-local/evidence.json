@@ -1,0 +1,63 @@
+{
+  "contract": "README.md — original animated FOTON replacement, isolated local fact retrieval and opt-in experimental Qwen runtime, preserve public routes and privacy.",
+  "targetViewports": [
+    "390x844",
+    "1366x900"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Axe WCAG 2.0/2.1 A/AA on 390 and 1366; reduced motion resting state verified with actual avatar; existing dialogue focus regression suite passed."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Actual Chromium at 320, 390, 768, 1024, 1366, no document overflow; desktop and mobile renders captured."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Real worker bootstrap and pinned fetch after consent; progress and cancellation UI exercised with simulated transport, not an actual complete model download."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Unknown factual question shows honest no-match fallback and confusion animation instead of invented facts."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Blocked actual Hugging Face download returns local retrieval; previous immersion and scenes failure fallbacks pass."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Verified local facts available without model, and generated experimental summary separated from verified sources. Full Qwen inference is explicitly pending."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Actual 3D avatar loaded and played listening, idea/speaking, confusion and gratitude; local answer source links passed five widths. Simulated worker ready/answer UI passed, not Qwen inference."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "No Hugging Face request before checkbox consent; worker-only download CSP; reduced motion and child/competition isolation passed."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "390x844",
+      "artifact": "lab-390.webp",
+      "observation": "Mobile answer with real Beta status and link to authorized game fiche; chat controls and engine card."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "lab-390-top.webp",
+      "observation": "Mobile top of lab with model-derived poster and interactive 3D activation control."
+    },
+    {
+      "viewport": "1366x900",
+      "artifact": "lab-1366.webp",
+      "observation": "Desktop lab using actual avatar-derived poster, verified local answer and opt-in controls."
+    },
+    {
+      "viewport": "1366x900",
+      "artifact": "avatar-answer.webp",
+      "observation": "Actual animated FOTON Meshopt model responding in lab; captured after local retrieval, not Qwen generation."
+    }
+  ]
+}

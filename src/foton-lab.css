@@ -1,0 +1,58 @@
+.animated-foton { width:100%; height:100%; position:relative; isolation:isolate; overflow:hidden; }
+.animated-foton-poster,.animated-foton-canvas { position:absolute; inset:0; width:100%; height:100%; }
+.animated-foton-poster { object-fit:contain; }
+.animated-foton-canvas canvas { display:block; width:100%; height:100%; }
+.animated-foton-fallback { position:absolute; bottom:0; left:0; right:0; background:#101b2b; padding:4px; color:#d1e5f7; font-size:.68rem; text-align:center; }
+.foton-lab-title { max-width:960px; padding:clamp(16px,3vw,46px) 0 26px; }
+.foton-lab-title h1 { font-size:clamp(2.5rem,6vw,5.3rem); letter-spacing:-.065em; line-height:1; margin:14px 0 18px; color:#f4f9ff; font-weight:740; }
+.foton-lab-title h1 em { font-style:normal; color:#70e6f8; }
+.foton-lab-title>p:last-child { color:#bdcee0; font-size:1rem; line-height:1.65; max-width:760px; }
+.foton-lab-grid { display:grid; grid-template-columns:minmax(260px,.76fr) minmax(0,1.24fr); gap:18px; align-items:start; }
+.foton-lab-control,.foton-lab-chat { background:linear-gradient(150deg,#172638,#0b1523 55%); border:1px solid #40536b; border-radius:17px; overflow:hidden; min-width:0; }
+.foton-lab-portrait { height:340px; background:radial-gradient(ellipse at 50% 46%,#163a4f,#07101e 70%); position:relative; isolation:isolate; overflow:hidden; --state-glow:#5be7fa; }
+.foton-lab-portrait.phase-thinking { --state-glow:#b5a3fc; }.foton-lab-portrait.phase-error { --state-glow:#ffad98; }.foton-lab-portrait.phase-listening { --state-glow:#80edbd; }
+.foton-lab-orbit { position:absolute; width:64%; aspect-ratio:1; border-radius:50%; border:1px solid var(--state-glow); box-shadow:0 0 45px #4cd7ef28,inset 0 0 24px #4cd7ef12; left:18%; top:13%; opacity:.65; }
+.foton-lab-orbit:after { content:""; position:absolute; inset:-14px; border:1px dashed #5f9eac; border-radius:50%; }
+.foton-lab-avatar { height:100%; margin:auto;width:80%; }
+.foton-lab-portrait-foot { position:absolute; inset:auto 12px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:9px 10px; background:#0c1929eb; border:1px solid #415c71; border-radius:10px; }
+.foton-lab-portrait-foot>span { font-size:.85rem; color:#d9ecfa; display:flex; gap:7px; align-items:center; }
+.foton-lab-portrait-foot i,.foton-lab-status i { width:8px;height:8px; border-radius:50%; background:var(--state-glow,#8ab8d6); flex:none; }
+.foton-lab-portrait-foot button,.foton-text-action { cursor:pointer; color:#c3edfc; border:0; background:transparent; min-height:44px; display:inline-flex; align-items:center; gap:7px; font-size:.83rem; }
+.foton-lab-engine { padding:21px; display:grid; gap:13px; }
+.foton-engine-heading { display:flex; gap:10px; align-items:center; color:#7ae5fa; }
+.foton-engine-heading h2 { font-size:1.13rem; color:#f3faff; font-weight:650; }.foton-engine-heading p { color:#a9bed2; font-size:.8rem; }
+.foton-lab-status { display:flex; gap:10px; align-items:center; font-size:.85rem; color:#e4f1fb; background:#0a1827; border:1px solid #435972; border-radius:9px; padding:10px; line-height:1.45; }.foton-lab-status .status-ready { background:#7ef0b0; }
+.foton-lab-note { color:#b6c9dc; font-size:.78rem; line-height:1.55; display:flex; gap:7px; align-items:flex-start; }.foton-lab-note svg { flex:none; margin-top:2px; }
+.foton-consent { display:flex; gap:9px; align-items:flex-start; font-size:.86rem; color:#d7e6f4; line-height:1.5; padding:10px; border:1px solid #466278; border-radius:8px; cursor:pointer; }.foton-consent input { width:19px;height:19px; flex:none; accent-color:#5ce5fc; margin-top:2px; }
+.foton-lab-engine>.orbi-action { width:100%; justify-content:center; min-height:44px; }.foton-lab :is(button:disabled) { opacity:.55; cursor:not-allowed; }
+.foton-progress { display:grid; gap:6px; color:#c4d6e5; font-size:.76rem; }.foton-progress progress { width:100%; height:10px; accent-color:#65ddec; }
+.foton-lab-chat { display:flex; flex-direction:column; min-height:630px; }
+.foton-chat-heading { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; padding:18px 22px; border-bottom:1px solid #40536b; }
+.foton-chat-mode { display:flex; align-items:center; gap:6px; color:#a0f2ce; font-size:.8rem; }.foton-chat-heading h2 { font-size:1.38rem; font-weight:650; color:#f3f9ff; margin-top:5px; }
+.foton-lab-messages { min-height:300px; flex:1; padding:22px; display:flex; flex-direction:column; gap:12px; overflow-wrap:anywhere; }
+.foton-lab-welcome { display:grid; place-items:start; gap:11px; padding:18px; border:1px solid #344b61; border-radius:12px; background:#0c1928; }.foton-lab-welcome svg { color:#66dced; }.foton-lab-welcome h3 { font-size:1.5rem; font-weight:650; }.foton-lab-welcome p,.foton-lab-response>p:not(.foton-response-label),.foton-generated>p:not(.foton-response-label,.foton-lab-note) { color:#d2e0ee; line-height:1.65; white-space:pre-line; }
+.foton-lab-question { background:#234463; border:1px solid #466885; border-radius:12px 12px 3px 12px; padding:13px 16px; max-width:90%; align-self:flex-end; }.foton-lab-question>span { color:#b8eaf8; font-size:.73rem; }.foton-lab-question p { color:#f0f7ff; line-height:1.45; }
+.foton-lab-response,.foton-generated { display:grid; gap:11px; background:#0c1928; border:1px solid #405b70; border-left:3px solid #69e5fa; border-radius:4px 12px 12px 12px; padding:16px; }.foton-generated { border-left-color:#b9a4fc; }
+.foton-response-label { display:flex; gap:7px; align-items:center; font-size:.79rem; color:#9aefff; font-weight:650; }.foton-generated .foton-response-label { color:#d3c6fc; }
+.foton-source-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; }.foton-source-grid a { border:1px solid #3f5a73; border-radius:8px; padding:11px; background:#142439; display:grid; gap:5px; }.foton-source-grid a span { color:#bed1e4; font-size:.73rem; display:flex; align-items:center; gap:5px; }.foton-source-grid a strong { font-size:.9rem; color:#e7f5ff; }.foton-source-grid a:hover { border-color:#6dd8e9; }
+.foton-lab-prompts { padding:0 22px 12px; display:flex; gap:7px; flex-wrap:wrap; }.foton-lab-prompts button { padding:7px 10px; min-height:44px; color:#d5eafa; font-size:.79rem; background:#172b40; border:1px solid #46657c; border-radius:8px; cursor:pointer; }
+.foton-lab-form { padding:15px 22px; border-top:1px solid #354c61; display:flex; gap:9px; align-items:center; }.foton-lab-form input { min-width:0; flex:1; padding:12px; min-height:48px; background:#0a1726; border:1px solid #52657b; color:#eff8ff; border-radius:9px; font-size:1rem; }.foton-lab-form input::placeholder { color:#b1c3d5; }.foton-lab-form button { min-height:48px; }
+.foton-lab-privacy { display:flex; gap:7px; align-items:flex-start; color:#adbed2; font-size:.76rem; padding:0 22px 18px; }.foton-lab-privacy svg { flex:none; }
+.foton-lab :is(button,a,input):focus-visible { outline:2px solid #83e5fa; outline-offset:2px; }
+@media(max-width:840px) { .foton-lab-grid { grid-template-columns:1fr; }.foton-lab-control { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); }.foton-lab-portrait { height:100%; min-height:300px; }.foton-lab-avatar { height:300px; }.foton-lab-chat { min-height:0; } }
+@media(max-width:580px) { .foton-lab-control { display:flex; flex-direction:column; }.foton-lab-portrait { height:235px; min-height:235px; }.foton-lab-avatar { height:235px; width:65%; }.foton-lab-orbit { width:45%; left:27.5%; top:9%; }.foton-lab-engine { padding:16px; }.foton-chat-heading,.foton-lab-messages,.foton-lab-form { padding:15px; }.foton-lab-prompts { padding:0 15px 10px; }.foton-lab-privacy { padding:0 15px 15px; }.foton-lab-form button span { display:none; }.foton-lab-form button { padding:12px; }.foton-lab-form button span { display:inline; font-size:.8rem; }.foton-lab-title h1 { font-size:2.7rem; } }
+
+.foton-guide-avatar .animated-foton { min-height:112px; width:112px; height:112px; opacity:1; position:relative; }
+.foton-guide-avatar .animated-foton-canvas { width:100%;height:100%; }
+.foton-guide-avatar .animated-foton-poster { object-fit:contain; }
+
+@media(max-width:580px) {
+  .foton-lab-grid { grid-template-areas:"portrait" "chat" "engine"; }
+  .foton-lab-control { display:contents; }
+  .foton-lab-portrait { grid-area:portrait; border:1px solid #40536b; border-radius:16px; }
+  .foton-lab-chat { grid-area:chat; }
+  .foton-lab-engine { grid-area:engine; background:#111e30; border:1px solid #40536b; border-radius:16px; }
+}
+.foton-lab-avatar { height:calc(100% - 68px); }
+@media(max-width:840px){.foton-lab-avatar {height:calc(100% - 68px);min-height:215px;}}
+@media(max-width:580px){.foton-lab-avatar {height:170px;min-height:170px;width:75%;}}

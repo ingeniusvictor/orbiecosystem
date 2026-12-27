@@ -48,7 +48,7 @@ try {
    await panel.getByRole("button",{name:"¿Qué es FOTON?",exact:true}).click();assert.match(await panel.locator(".foton-answer p").textContent(),/integraciones futuras/);
    assert.ok(await panel.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
    if(width===390||width===1366){
-     await page.waitForFunction(()=>document.querySelector(".foton-guide-model.is-loaded")?.loaded===true,{},{timeout:25000});
+     await page.locator(".foton-guide-model[data-avatar-ready=true]").waitFor({timeout:25000});
      await page.screenshot({path:output+"/foton-"+width+".jpg",quality:85});
      await page.addScriptTag({path:"node_modules/axe-core/axe.min.js"});
      const violations=await page.evaluate(async()=> (await window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
@@ -67,12 +67,12 @@ try {
    console.log("PASS contextual FOTON and energy field",division.id);
  }
  // Verify the guide is still useful with a failed 3D asset and that the modal has an actionable fallback.
- await page.route("**/assets/models/orbi-foton.glb",route=>route.abort());
+ await page.route("**/avatar/orbi-foton-baby.glb",route=>route.abort());
  await load("/");await launcher.click();await panel.waitFor();
- await panel.locator(".foton-fallback").waitFor({timeout:25000});
+ await panel.locator(".animated-foton-fallback").waitFor({timeout:25000});
  assert.ok(await panel.locator(".foton-guide-avatar img").isVisible());
  assert.ok(await panel.getByRole("link",{name:"FOTON Prime",exact:true}).isVisible());
- await panel.getByRole("button",{name:"Cerrar guía de FOTON"}).click();await page.unroute("**/assets/models/orbi-foton.glb");
+ await panel.getByRole("button",{name:"Cerrar guía de FOTON"}).click();await page.unroute("**/avatar/orbi-foton-baby.glb");
  await page.route("**/assets/divisions/projects/motion.webp",route=>route.abort());
  await load("/");await expand.click();await dialog.getByRole("status").waitFor();
  assert.ok(await dialog.getByRole("link",{name:"Explorar Motion Studio"}).isVisible());

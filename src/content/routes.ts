@@ -16,6 +16,7 @@ export const routes: readonly PublicRoute[] = [
   { path: "/", title: SITE_NAME, description: "Empresa chilena que desarrolla software, inteligencia artificial, energía solar y videojuegos desde Rancagua." },
   ...divisions.map(d => ({ path: d.path, title: "ORBI " + d.title, description: d.summary + " " + d.description })),
   ...games.map(g => ({ path: gamePath(g), title: g.name, description: g.summary })),
+  { path: "/foton-lab", title: "FOTON Local Intelligence", description: "Laboratorio experimental de asistencia local de ORBI Ecosystem; consulta proyectos públicos y prueba Qwen de forma opcional.", index: false },
   { path: "/showroom", title: "Digital Showroom", description: "Explora los proyectos, juegos, publicaciones y creaciones de las seis divisiones de ORBI Ecosystem." },
   { path: "/nosotros", title: "Nosotros", description: "Conoce ORBI Ecosystem SpA, empresa chilena fundada en 2026." },
   { path: "/contacto", title: "Contacto", description: "Contacto institucional de ORBI Ecosystem SpA. Solicitudes, demostraciones y canales oficiales en Rancagua, Chile.", index: false },

@@ -13,7 +13,7 @@ const meta = (name: string, value: string, prop = "name") => `<meta ${prop}="${e
 const skeleton = await readFile("dist/index.html", "utf8");
 const manifest = JSON.parse(await readFile("dist/.vite/manifest.json", "utf8")) as Record<string,{file:string; imports?:string[]}>;
 function routePreloads(path: string) {
-  const entry = {home:"src/HomeApp.tsx",interior:"src/InteriorApp.tsx",competition:"src/CompetitionApp.tsx"}[routeEntry(path)];
+  const entry = {home:"src/HomeApp.tsx",foton:"src/FotonLabApp.tsx",interior:"src/InteriorApp.tsx",competition:"src/CompetitionApp.tsx"}[routeEntry(path)];
   const visited = new Set<string>();
   const tags: string[] = [];
   function visit(key:string) {

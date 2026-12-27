@@ -1,3 +1,4 @@
+import FotonLabApp from "./FotonLabApp";
 import HomeApp from "./HomeApp";
 import InteriorApp from "./InteriorApp";
 import CompetitionApp from "./CompetitionApp";
@@ -8,6 +9,7 @@ export default function App({path}: {path:string}) {
   const route = normalizePath(path);
   switch (routeEntry(route)) {
     case "home": return <HomeApp path={route}/>;
+    case "foton": return <FotonLabApp path={route}/>;
     case "competition": return <CompetitionApp path={route}/>;
     default: return <InteriorApp path={route}/>;
   }

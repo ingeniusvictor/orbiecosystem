@@ -170,6 +170,23 @@ try {
   }
   for(const division of divisions)assert.ok((await (await fetch(base+division.path)).text()).includes('href="/showroom#'+division.id+'"'),division.id);
   console.log("PASS showroom public records, all six division links, search, media and target anchors");
+  const lab = await (await fetch(base+"/foton-lab")).text();
+  assert.match(lab,/FOTON Local Intelligence/);
+  assert.ok(lab.includes('name="robots" content="noindex, follow"'));
+  assert.ok(!(await readFile("dist/sitemap.xml","utf8")).includes("/foton-lab"));
+  assert.ok(home.includes('href="/foton-lab"'));
+  const compressedAvatar=await readFile("dist/avatar/orbi-foton-baby.glb");
+  const universalAvatar=await readFile("dist/assets/models/orbi-foton.glb");
+  for(const buffer of [compressedAvatar,universalAvatar]){
+    const length=buffer.readUInt32LE(12);
+    const gltf=JSON.parse(buffer.subarray(20,20+length).toString("utf8"));
+    assert.equal(gltf.animations.length,19);
+    for(const name of ["Reposo","Saludo","Escucha","Piensa","Idea","Habla","Feliz","Triste","No_entiendo"])assert.ok(gltf.animations.some(a=>a.name===name));
+  }
+  assert.ok(compressedAvatar.length<550_000&&universalAvatar.length<2_000_000);
+  assert.ok((await stat("dist/assets/foton-lab/runtime-v1/ort-asyncify.wasm.gz")).size<8_000_000);
+  assert.ok(!home.includes("foton.worker-")&&!lab.includes("foton.worker-"));
+  console.log("PASS FOTON noindex lab, original 19-clip avatars, deferred runtime");
   // Cinematic navigation: corporate routes opt in; competition pages remain isolated.
   const transitionLink = 'href="/assets/cinema/route-transitions.css"';
   assert.ok(home.includes(transitionLink)&&home.includes('id="en-accion"'));

@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Box, Compass, MessageCircle, Play, X } from "lucide-react";
-import { useFotonModel } from "../hooks/useFotonModel";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import AnimatedFoton, {type FotonState} from "./AnimatedFoton";
 import type { DivisionRoute } from "../content/routes";
 import FotonGuidedChat from "./FotonGuidedChat";
 
@@ -28,17 +27,12 @@ function divisionContexts(division:DivisionRoute):readonly GuideContext[]{
 
 export default function FotonCompanion({division,onPlayVideo}:{division?:DivisionRoute;onPlayVideo?:(id:string)=>void}) {
   const [open,setOpen]=useState(false);
-  const [modelFailed,setModelFailed]=useState(false);
-  const [modelLoaded,setModelLoaded]=useState(false);
-  const [viewer,setViewer]=useState<(HTMLElement&{loaded?:boolean})|null>(null);
+  const [avatarPhase,setAvatarPhase]=useState<FotonState>("greeting");
+  const [signal,setSignal]=useState(0);
   const [current,setCurrent]=useState(division?"main-content":"hero");
-  const [manualAngle,setManualAngle]=useState<number|null>(null);
   const launcher=useRef<HTMLButtonElement>(null), closeButton=useRef<HTMLButtonElement>(null);
-  const model=useFotonModel(open);
-  const reduced=usePrefersReducedMotion();
   const contexts=division?divisionContexts(division):homeContexts;
   const found=contexts.find(item=>item.id===current)??contexts[0];
-  const angle=(contexts.indexOf(found)%3-1)*22;
   useEffect(()=>{
     const routeContexts=division?divisionContexts(division):homeContexts;
     const elements=routeContexts.map(c=>document.getElementById(c.id)).filter((el):el is HTMLElement=>!!el);
@@ -49,29 +43,21 @@ export default function FotonCompanion({division,onPlayVideo}:{division?:Divisio
     return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);};
   },[division]);
   useEffect(()=>{if(open)closeButton.current?.focus({preventScroll:true});},[open]);
-  useEffect(()=>{
-    if(!viewer)return;
-    const ready=()=>setModelLoaded(true);
-    const error=()=>{setModelFailed(true);setModelLoaded(false);};
-    viewer.addEventListener("load",ready);viewer.addEventListener("error",error);
-    if(viewer.loaded)ready();
-    const timeout=window.setTimeout(()=>{if(!viewer.loaded)error();},20000);
-    return()=>{viewer.removeEventListener("load",ready);viewer.removeEventListener("error",error);window.clearTimeout(timeout);};
-  },[viewer]);
-  function close(restore=true){setOpen(false);setManualAngle(null);setModelLoaded(false);setModelFailed(false);if(restore)launcher.current?.focus({preventScroll:true});}
+  function close(restore=true){setOpen(false);setAvatarPhase("greeting");if(restore)launcher.current?.focus({preventScroll:true});}
   const prime=division?"/#foton-prime":"#foton-prime";
   return <div className="foton-guide" onKeyDown={e=>{if(e.key==="Escape"&&open){e.stopPropagation();close();}}}>
     {open&&<aside id="foton-guide-panel" className="foton-guide-panel" aria-label="Guía de FOTON">
       <div className="foton-guide-head"><div><p><Compass size={14} aria-hidden="true"/> FOTON · Guía ORBI</p><h2>{found.label}</h2></div><button type="button" ref={closeButton} className="foton-guide-close" onClick={()=>close()} aria-label="Cerrar guía de FOTON"><X size={23}/></button></div>
       <div className="foton-guide-intro">
         <div className="foton-guide-avatar">
-          {(!modelLoaded||model.failed||modelFailed)&&<img src="/assets/models/foton-poster.webp" alt="FOTON" width="112" height="112"/>}
-          {model.ready&&!model.failed&&!modelFailed&&React.createElement("model-viewer",{ref:setViewer,src:"/assets/models/orbi-foton.glb",alt:"Modelo 3D original de FOTON",className:"foton-guide-model"+(modelLoaded?" is-loaded":""),"camera-orbit":`${reduced?0:manualAngle??angle}deg 72deg 105%`,"camera-controls":true,"disable-zoom":true,"interpolation-decay":reduced?"0":"170","interaction-prompt":"none",loading:"eager",onPointerDown:()=>setManualAngle(old=>old??angle)})}
+          <AnimatedFoton enabled={open} state={avatarPhase} signal={signal} className="foton-guide-model"/>
+
         </div>
-        <div><p>{found.message}</p>{(model.failed||modelFailed)&&<p className="foton-fallback" role="status">Vista 3D no disponible. La guía sigue activa.</p>}<a className="foton-context-link" href={found.href} onClick={()=>close(false)}>{found.action}<ArrowRight size={17} aria-hidden="true"/></a></div>
+        <div><p>{found.message}</p><a className="foton-context-link" href={found.href} onClick={()=>close(false)}>{found.action}<ArrowRight size={17} aria-hidden="true"/></a></div>
       </div>
       <div className="foton-guide-actions"><a href={prime} onClick={()=>close(false)} className="orbi-action primary"><MessageCircle size={17} aria-hidden="true"/> FOTON Prime</a>{onPlayVideo?<button type="button" className="orbi-action secondary" onClick={()=>{close();onPlayVideo("eco-general");}}><Play size={16} aria-hidden="true"/> Video ORBI</button>:<a href="/#divisiones" className="orbi-action secondary" onClick={()=>close(false)}><Box size={16} aria-hidden="true"/> Atlas</a>}</div>
-      <FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)}/>
+      <FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/>
+      <a className="foton-context-link" href="/foton-lab" onClick={()=>close(false)}>Probar FOTON Local Intelligence <ArrowRight size={16} aria-hidden="true"/></a>
     </aside>}
     <button type="button" ref={launcher} className="foton-guide-launch" aria-label={open?"Minimizar ORBI FOTON":"Abrir ORBI FOTON"} aria-expanded={open} aria-controls={open?"foton-guide-panel":undefined} onClick={()=>open?close():setOpen(true)}>
       <img src="/assets/models/foton-poster.webp" alt="" width="58" height="58"/><span>FOTON</span>

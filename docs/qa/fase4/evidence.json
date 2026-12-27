@@ -1,0 +1,77 @@
+{
+  "contract": "DESIGN.md",
+  "targetViewports": [
+    "320x720",
+    "360x800",
+    "390x844",
+    "768x1024",
+    "1366x768",
+    "1920x1080"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "H1 único, enlaces y anclas, controles nativos de audio/video, botones con teclado y aria-expanded, movimiento reducido. Revisión funcional/visual; no certificación WCAG."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "120 combinaciones de 20 páginas y 6 anchos sin desbordamiento, error JS, imagen rota, ancla inexistente ni H1 duplicado."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "HTML prerenderizado; medios diferidos, sin descarga de audio/video hasta apertura voluntaria."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "Catálogo editorial sin búsqueda."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "404 y 301 en test HTTP."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Conceptos y desarrollos identificados; sin botones de lanzamiento no autorizados."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "19 rutas estáticas, 16 fichas de proyectos, publicaciones e interacciones de medios."
+    },
+    "permission": {
+      "status": "not-applicable",
+      "reason": "Sin cuentas ni formularios."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "320x720",
+      "artifact": "ORBI_Corporate_320.jpg",
+      "observation": "Portada y texto legibles; sin scroll horizontal."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "ORBI_Corporate_360.jpg",
+      "observation": "Portada y texto legibles; sin scroll horizontal."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "ORBI_390_Portadas.jpg",
+      "observation": "Portada y texto legibles; sin scroll horizontal."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "ORBI_Corporate_768.jpg",
+      "observation": "Portada y texto legibles; sin scroll horizontal."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "ORBI_1366_Portadas.jpg",
+      "observation": "Portada y texto legibles; sin scroll horizontal."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "ORBI_Corporate_1920.jpg",
+      "observation": "Portada y texto legibles; sin scroll horizontal."
+    }
+  ]
+}

@@ -15,7 +15,7 @@ type PublicRoute = { path: string; title: string; description: string; index?: b
 export const routes: readonly PublicRoute[] = [
   { path: "/", title: SITE_NAME, description: "Empresa chilena que desarrolla software, inteligencia artificial, energía solar y videojuegos desde Rancagua." },
   ...divisions.map(d => ({ path: d.path, title: "ORBI " + d.title, description: d.summary + " " + d.description })),
-  ...games.map(g => ({ path: gamePath(g), title: g.name, description: g.description[0] })),
+  ...games.map(g => ({ path: gamePath(g), title: g.name, description: g.summary })),
   { path: "/nosotros", title: "Nosotros", description: "Conoce ORBI Ecosystem SpA, empresa chilena fundada en 2026." },
   { path: "/contacto", title: "Contacto", description: "ORBI Ecosystem SpA, Rancagua, Chile.", index: false },
   { path: "/privacidad", title: "Privacidad", description: "Información de privacidad del sitio corporativo y sus videojuegos.", index: false },

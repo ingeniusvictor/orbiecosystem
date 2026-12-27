@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { routes } from "../src/content/routes";
+import { games, gamePath, labConcepts } from "../src/content/games";
 import { SITE_URL, PVMETRICS_PATH } from "../src/content/site";
 
 // Verify static files through a small test-only HTTP server, no SPA fallback.
@@ -39,6 +40,31 @@ try {
       assert.ok(exists, route.path + " link " + href);
     }
     console.log("PASS", route.path);
+  }
+  // Every game is a genuine static, self-contained product page sourced from the registry.
+  const catalog = await (await fetch(base+"/juegos")).text();
+  for (const concept of labConcepts) assert.ok(catalog.includes(concept), "lab concept " + concept);
+  for (const game of games) {
+    const html = await (await fetch(base+gamePath(game))).text();
+    const words = game.description.join(" ").trim().split(/\s+/).length;
+    assert.ok(words >= 250 && words <= 400, game.name + " editorial word count");
+    assert.ok(game.gallery.length >= 2 && game.gallery.length <= 3, game.name + " gallery count");
+    assert.ok(html.includes('id="sobre-el-juego"') && html.includes('id="como-jugar"') && html.includes('id="preguntas"'));
+    assert.ok(html.includes('href="/privacidad"'), game.name + " privacy");
+    assert.ok(catalog.includes('href="' + gamePath(game) + '"'), game.name + " catalogue link");
+    assert.ok(html.includes('property="og:image" content="' + SITE_URL + game.socialImage + '"'), game.name + " OG image");
+    assert.ok(html.includes('"@type":"VideoGame"') && html.includes('"@type":"BreadcrumbList"'), game.name + " schema");
+    for (const image of [game.image, game.socialImage, ...game.gallery.map(item=>item.src)]) {
+      assert.ok((await stat(join("dist",image.slice(1)))).size > 0, game.name + " image " + image);
+    }
+    if (game.playUrl) assert.ok(html.includes('href="' + game.playUrl + '"'), game.name + " authorized play CTA");
+    else assert.ok(html.includes('href="#como-jugar"') && !html.includes('>Jugar <'), game.name + " no unapproved play URL");
+    if (game.slug === "orbi-blocks-kids") {
+      assert.equal(game.adsAllowed, false);
+      assert.ok(html.includes("Para madres, padres y cuidadores"));
+      assert.ok(!/adsbygoogle|googletag|google-analytics|https:\/\/(?:www\.)?(?:instagram|facebook|youtube|linkedin)\.com/i.test(html), "no advertising/social links on Blocks Kids");
+    }
+    console.log("PASS game", game.name, words, "words;", game.gallery.length, "screenshots");
   }
   const legacy = await fetch(base+"/projects/orbi-PVMetrics", {redirect:"manual"});
   assert.equal(legacy.status, 301); assert.equal(legacy.headers.get("location"), PVMETRICS_PATH);

@@ -34,8 +34,10 @@ export default function FotonLabApp({path}:{path:string}){
    <div className="foton-lab-grid">
      <aside className="foton-lab-control" aria-label="Avatar y motor local">
        <div className={"foton-lab-portrait phase-"+avatarPhase}>
-         <div className="foton-lab-orbit" aria-hidden="true"/>
-         <AnimatedFoton enabled={avatarEnabled} state={avatarPhase} signal={signal} className="foton-lab-avatar"/>
+         <div className="foton-lab-stage">
+           <div className="foton-lab-orbit" aria-hidden="true"/>
+           <AnimatedFoton enabled={avatarEnabled} state={avatarPhase} signal={signal} className="foton-lab-avatar"/>
+         </div>
          <div className="foton-lab-portrait-foot"><span><i/> {generating?"Pensando":loading?"Preparando":avatarPhase==="listening"?"Escuchando":avatarPhase==="error"?"Modo de respaldo":avatarPhase==="answer"?"Respondiendo":avatarPhase==="confused"?"Sin evidencia":"FOTON listo"}</span><button type="button" onClick={()=>{setAvatarEnabled(v=>!v);setAvatarPhase("greeting");setSignal(s=>s+1);}}><Box size={16} aria-hidden="true"/> {avatarEnabled?"Desactivar avatar 3D":"Animar avatar 3D"}</button></div>
        </div>
        <div className="foton-lab-engine">
@@ -44,8 +46,10 @@ export default function FotonLabApp({path}:{path:string}){
          {loading&&<div className="foton-progress">{ai.progress?<><progress max={ai.progress.total} value={Math.min(ai.progress.loaded,ai.progress.total)} aria-label="Progreso del archivo"/><span>{(ai.progress.loaded/1e6).toFixed(1)} / {(ai.progress.total/1e6).toFixed(1)} MB · archivo actual o lote informado</span></>:<progress aria-label="Preparación del motor"/>}</div>}
          {ai.loadTime!==null&&<p className="foton-lab-note">Inicialización y prueba: {(ai.loadTime/1000).toFixed(1)} s en este dispositivo.</p>}
          {ai.compatible===false&&<p className="foton-lab-note">No se detectó soporte básico de WebGPU o del worker. La guía funciona sin GPU.</p>}
-         <p className="foton-lab-note"><HardDrive size={16} aria-hidden="true"/> Descarga estimada inicial: cerca de 0,9–1 GB. Puede requerir almacenamiento y memoria adicionales. Usa Wi-Fi.</p>
-         {!active&&<><label className="foton-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>Acepto descargar y almacenar los archivos del modelo experimental.</span></label><button type="button" className="orbi-action primary" onClick={()=>{setAvatarPhase("thinking");void ai.start();}} disabled={!consent||ai.compatible===false}><Zap size={17} aria-hidden="true"/> {ai.state==="error"?"Reintentar modelo":"Activar IA local"}</button></>}
+         <p className="foton-lab-note"><HardDrive size={16} aria-hidden="true"/> Descarga inicial estimada: 0,9–1 GB. Usa Wi-Fi y deja memoria y almacenamiento disponibles.</p>
+         {!!ai.cachedFiles&&<p className="foton-lab-note"><Database size={16} aria-hidden="true"/> Se detectaron archivos en la caché de este sitio. El motor reutilizará los compatibles y descargará los que falten.</p>}
+         {!active&&<>
+           <details className="foton-engine-help"><summary>¿Ya tienes Qwen instalado?</summary><p>Al activar, FOTON comprueba WebGPU, prepara el motor, descarga los archivos que falten y ejecuta una prueba local. Si conservas la caché de este mismo sitio y dominio, puede reutilizar los archivos. Una instalación de Ollama, LM Studio o GGUF no se detecta ni se reutiliza automáticamente; es un entorno distinto.</p><p>Las vistas previas con dominios diferentes tienen cachés separadas. Borrar los datos del navegador puede obligar a descargar de nuevo.</p></details><label className="foton-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>Acepto descargar y almacenar los archivos del modelo experimental.</span></label><button type="button" className="orbi-action primary" onClick={()=>{setAvatarPhase("thinking");void ai.start();}} disabled={!consent||ai.compatible===false}><Zap size={17} aria-hidden="true"/> {ai.state==="error"?"Reintentar modelo":"Activar IA local"}</button></>}
          {active&&<button type="button" className="orbi-action secondary" onClick={()=>{ai.stop(loading?"Descarga cancelada; los archivos ya almacenados pueden conservarse.":"IA liberada. La guía continúa disponible.");setAvatarPhase("idle");}}><Square size={16} aria-hidden="true"/> {loading?"Cancelar descarga":generating?"Detener IA":"Liberar IA"}</button>}
          <button type="button" className="foton-text-action" onClick={()=>{setConsent(false);setAvatarPhase("idle");void ai.clearCache();}}><Eraser size={16} aria-hidden="true"/> Borrar caché del modelo</button>
          <p className="foton-lab-note">No se ha certificado su rendimiento en todos los dispositivos. Los archivos del modelo provienen de Hugging Face; las preguntas de este laboratorio no se envían a servicios de inferencia.</p>

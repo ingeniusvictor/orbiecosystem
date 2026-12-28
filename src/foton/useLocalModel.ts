@@ -6,6 +6,7 @@ type Result={text:string;elapsedMs:number;tokens:number};
 export function useLocalModel(){
  const [state,setState]=useState<State>("idle"),[status,setStatus]=useState("IA desactivada"),[progress,setProgress]=useState<{loaded:number;total:number}|null>(null);
  const [result,setResult]=useState<Result|null>(null),[compatible,setCompatible]=useState<boolean|null>(null),[loadTime,setLoadTime]=useState<number|null>(null);
+ const [cachedFiles,setCachedFiles]=useState<number|null>(null);
  const worker=useRef<Worker|null>(null),sequence=useRef(0),timer=useRef<number|undefined>(undefined),current=useRef<State>("idle"),request=useRef(0);
  const transition=(next:State,label:string)=>{current.current=next;setState(next);setStatus(label);};
  function clearTimer(){if(timer.current!==undefined){window.clearTimeout(timer.current);timer.current=undefined;}}
@@ -20,6 +21,18 @@ export function useLocalModel(){
    window.addEventListener("pageshow",resume);
    return()=>{window.removeEventListener("pagehide",exit);window.removeEventListener("pageshow",resume);release();};
  },[]);
+ useEffect(()=>{
+   if(typeof caches==="undefined")return;
+   let alive=true;
+   void (async()=>{
+     try{
+       const exists=await caches.has(MODEL_CACHE);
+       const count=exists?(await (await caches.open(MODEL_CACHE)).keys()).length:0;
+       if(alive)setCachedFiles(count);
+     }catch{if(alive)setCachedFiles(null);}
+   })();
+   return()=>{alive=false;};
+ },[state]);
  async function start(){
    if(!["idle","unsupported","error"].includes(current.current))return;
    setResult(null);setLoadTime(null);setProgress(null);transition("checking","Comprobando WebGPU…");
@@ -56,8 +69,8 @@ export function useLocalModel(){
  }
  async function clearCache(){
    stop();setResult(null);
-   try{if(typeof caches!=="undefined"){await caches.delete(MODEL_CACHE);setStatus("Caché del modelo eliminada. El runtime del sitio puede seguir en la caché normal del navegador.");}else setStatus("El navegador no dispone de almacenamiento de caché.");}
+   try{if(typeof caches!=="undefined"){await caches.delete(MODEL_CACHE);setCachedFiles(0);setStatus("Caché del modelo eliminada. El runtime del sitio puede seguir en la caché normal del navegador.");}else setStatus("El navegador no dispone de almacenamiento de caché.");}
    catch{setStatus("No se pudo borrar la caché; utiliza la configuración de almacenamiento del navegador.");}
  }
- return {state,status,progress,result,compatible,loadTime,start,stop,ask,clearCache,clearResult:()=>setResult(null)};
+ return {state,status,progress,result,compatible,loadTime,cachedFiles,start,stop,ask,clearCache,clearResult:()=>setResult(null)};
 }

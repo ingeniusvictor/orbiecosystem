@@ -17,7 +17,8 @@
     "test:cinema": "node --import tsx scripts/qa-cinema.mjs",
     "test:immersion": "node --import tsx scripts/qa-immersion.mjs",
     "test:showroom": "node --import tsx scripts/qa-showroom.mjs",
-    "test:foton": "node --import tsx scripts/qa-foton.mjs"
+    "test:foton": "node --import tsx scripts/qa-foton.mjs",
+    "test:foton-ambassador": "node --import tsx scripts/qa-foton-ambassador.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",

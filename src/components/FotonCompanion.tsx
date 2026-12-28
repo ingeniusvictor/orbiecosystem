@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowRight, Box, Compass, MessageCircle, Play, X } from "lucide-react";
 import AnimatedFoton, {type FotonState} from "./AnimatedFoton";
 import type { DivisionRoute } from "../content/routes";
 import FotonGuidedChat from "./FotonGuidedChat";
+const FotonAmbassador=lazy(()=>import("./FotonAmbassador"));
 
 type GuideContext={id:string;label:string;message:string;href:string;action:string};
 const homeContexts:readonly GuideContext[]=[
@@ -27,6 +28,7 @@ function divisionContexts(division:DivisionRoute):readonly GuideContext[]{
 
 export default function FotonCompanion({division,onPlayVideo}:{division?:DivisionRoute;onPlayVideo?:(id:string)=>void}) {
   const [open,setOpen]=useState(false);
+  const [explore,setExplore]=useState(false);
   const [avatarPhase,setAvatarPhase]=useState<FotonState>("greeting");
   const [signal,setSignal]=useState(0);
   const [current,setCurrent]=useState(division?"main-content":"hero");
@@ -43,7 +45,7 @@ export default function FotonCompanion({division,onPlayVideo}:{division?:Divisio
     return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);};
   },[division]);
   useEffect(()=>{if(open)closeButton.current?.focus({preventScroll:true});},[open]);
-  function close(restore=true){setOpen(false);setAvatarPhase("greeting");if(restore)launcher.current?.focus({preventScroll:true});}
+  function close(restore=true){setOpen(false);setExplore(false);setAvatarPhase("greeting");if(restore)launcher.current?.focus({preventScroll:true});}
   const prime=division?"/#foton-prime":"#foton-prime";
   return <div className="foton-guide" onKeyDown={e=>{if(e.key==="Escape"&&open){e.stopPropagation();close();}}}>
     {open&&<aside id="foton-guide-panel" className="foton-guide-panel" aria-label="Guía de FOTON">
@@ -56,7 +58,11 @@ export default function FotonCompanion({division,onPlayVideo}:{division?:Divisio
         <div><p>{found.message}</p><a className="foton-context-link" href={found.href} onClick={()=>close(false)}>{found.action}<ArrowRight size={17} aria-hidden="true"/></a></div>
       </div>
       <div className="foton-guide-actions"><a href={prime} onClick={()=>close(false)} className="orbi-action primary"><MessageCircle size={17} aria-hidden="true"/> FOTON Prime</a>{onPlayVideo?<button type="button" className="orbi-action secondary" onClick={()=>{close();onPlayVideo("eco-general");}}><Play size={16} aria-hidden="true"/> Video ORBI</button>:<a href="/#divisiones" className="orbi-action secondary" onClick={()=>close(false)}><Box size={16} aria-hidden="true"/> Atlas</a>}</div>
-      <FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/>
+      <div className="foton-guide-modes" role="group" aria-label="Modo de guía">
+        <button type="button" aria-pressed={!explore} onClick={()=>setExplore(false)}>Preguntas rápidas</button>
+        <button type="button" aria-pressed={explore} onClick={()=>{setExplore(true);setAvatarPhase("greeting");setSignal(v=>v+1);}}>Explorar por interés</button>
+      </div>
+      {explore?<Suspense fallback={<p role="status">Preparando el catálogo…</p>}><FotonAmbassador division={division} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/></Suspense>:<FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/>}
       <a className="foton-context-link" href="/foton-lab" onClick={()=>close(false)}>Probar FOTON Local Intelligence <ArrowRight size={16} aria-hidden="true"/></a>
     </aside>}
     <button type="button" ref={launcher} className="foton-guide-launch" aria-label={open?"Minimizar ORBI FOTON":"Abrir ORBI FOTON"} aria-expanded={open} aria-controls={open?"foton-guide-panel":undefined} onClick={()=>open?close():setOpen(true)}>

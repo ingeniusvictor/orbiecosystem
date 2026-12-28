@@ -181,7 +181,7 @@
 .foton-guide-head p{display:flex;align-items:center;gap:6px;color:#f8df96;font-size:12px;font-weight:700;line-height:1.4}
 .foton-guide-head h2{font-size:21px;line-height:1.2;font-weight:760;margin-top:4px}
 .foton-guide-close{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid #56677d;border-radius:10px;color:#e8f3ff}
-.foton-guide-intro{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:12px}
+.foton-guide-intro{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px}
 .foton-guide-avatar{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid #d5b96a55;border-radius:18px;background:radial-gradient(ellipse,#51472b,#172132 58%,#080f1b);overflow:hidden}
 .foton-guide-avatar img,.foton-guide-model{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .foton-guide-model{opacity:0;--poster-color:transparent;--progress-bar-color:#ffda81;--progress-bar-height:2px}
@@ -196,7 +196,7 @@
 .foton-quick-questions button[aria-pressed=true]{border-color:#91e9fc;background:#183a4d;color:#e2faff}
 .foton-answer{padding:12px 2px 0}
 .foton-answer p{font-size:14px;color:#d1deef;line-height:1.5}
-@media(max-width:620px){.foton-guide-launch{padding:2px;min-width:54px;min-height:54px}.foton-guide-launch span{display:none}.foton-guide-launch img{width:50px;height:50px}.foton-guide-panel{padding:14px}.foton-guide-intro{grid-template-columns:82px minmax(0,1fr)}}
+@media(max-width:620px){.foton-guide-launch{padding:2px;min-width:54px;min-height:54px}.foton-guide-launch span{display:none}.foton-guide-launch img{width:50px;height:50px}.foton-guide-panel{padding:14px}.foton-guide-intro{grid-template-columns:96px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){
  .season-hero-art,.hero-orbital-field,.atlas-stage-art,.atlas-stop,.atlas-stage-art .orbi-division-art-img,.foton-guide-launch,.division-energy-field i{animation:none!important;transition:none!important;transform:none!important}
  .hero-orbital-field{display:none}.atlas-sticky{position:relative;top:auto}.atlas-stage{max-height:none}
@@ -205,3 +205,5 @@
 .foton-guide-model.is-loaded{opacity:1}
 .foton-guide-intro .foton-fallback{color:#f9e4a8;font-size:12px;margin-top:6px}
 .project-image-error{padding:25px;color:#dbe8f7;line-height:1.6}
+
+@media(max-width:350px){.foton-guide-intro{grid-template-columns:82px minmax(0,1fr)}}

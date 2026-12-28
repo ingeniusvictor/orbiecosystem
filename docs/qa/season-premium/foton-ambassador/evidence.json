@@ -1,0 +1,24 @@
+{
+  "contract": "Centered animated FOTON in the floating guide and laboratory. Interest-led recommendations from public canonical records; transparent optional Qwen cache behavior.",
+  "targetViewports": ["390x844","768x844","1366x900"],
+  "accessibility": {"status":"pass","evidence":"Axe WCAG 2.0/2.1 A/AA at 390 and 1366; Escape restores launcher focus; reduced motion resting clip."},
+  "responsive": {"status":"pass","evidence":"Real Chromium at 320, 390, 768, 1024, 1366: canvas contained, shared geometric centre, footer after portrait, no overflow."},
+  "contentStates": {
+    "loading":{"status":"pass","evidence":"Real avatar load completes; explicit lazy ambassador selection resolves without external requests."},
+    "empty":{"status":"pass","evidence":"No selected interest on homepage, guidance to choose an interest; empty model cache does not show a previous-files notice."},
+    "error":{"status":"pass","evidence":"Existing Phase 13 fallback and runtime policy retained; no new external dependencies."},
+    "partial":{"status":"pass","evidence":"Synthetic one-file cache recognized as files present, not as a ready model. Full model download and inference remain unvalidated."},
+    "success":{"status":"pass","evidence":"Six curated recommendations per width, with matching official project/section links and statuses; actual animated model rendered in both stages."},
+    "permission":{"status":"pass","evidence":"No model/runtime request before consent. Explicit cache clear tested; no local installation detection, no data collection."}
+  },
+  "renderedEvidence":[
+    {"viewport":"390x844","artifact":"avatar-390.webp","observation":"Actual 3D avatar centred within orbit, controls below."},
+    {"viewport":"390x844","artifact":"guide-390.webp","observation":"Floating guide with properly contained portrait and mode selection."},
+    {"viewport":"390x844","artifact":"interests-390.webp","observation":"Game recommendations with beta status and links to division and catalogue."},
+    {"viewport":"768x844","artifact":"avatar-768.webp","observation":"Actual avatar centred within orbital stage in split tablet layout."},
+    {"viewport":"768x844","artifact":"poster-768.webp","observation":"Poster aligned to the same orbital stage before activation."},
+    {"viewport":"1366x900","artifact":"avatar-1366.webp","observation":"Actual desktop 3D avatar with ring and independent controls."},
+    {"viewport":"1366x900","artifact":"guide-1366.webp","observation":"Desktop 112px guide portrait centred without clipping."},
+    {"viewport":"1366x900","artifact":"interests-1366.webp","observation":"Desktop interest options and live public project recommendations."}
+  ]
+}

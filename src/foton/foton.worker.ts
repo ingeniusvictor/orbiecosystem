@@ -2,6 +2,7 @@ import { AutoProcessor, Qwen3_5ForConditionalGeneration, env } from "@huggingfac
 import { InferenceSession, Tensor } from "onnxruntime-web/webgpu";
 import type { ProgressInfo } from "@huggingface/transformers";
 import { MODEL_ID,MODEL_REVISION,MODEL_CACHE,RUNTIME_ROOT,type DiagnosticReport,type DiagnosticStage,type WorkerIn,type WorkerOut } from "./protocol";
+import {createModelFetch,ModelDownloadError} from "./modelDownload";
 const scope=self as unknown as {postMessage:(message:WorkerOut)=>void;onmessage:((event:MessageEvent<WorkerIn>)=>void)|null};
 const send=(message:WorkerOut)=>scope.postMessage(message);
 let processor:Awaited<ReturnType<typeof AutoProcessor.from_pretrained>>|null=null;
@@ -11,14 +12,20 @@ let lastProgress=0;
 let report:DiagnosticReport={stage:"runtime",wasm:null,gpu:null,gpuTest:null,fp16:null};
 const update=(patch:Partial<DiagnosticReport>)=>{report={...report,...patch};send({type:"diagnostic",report});};
 const stage=(value:DiagnosticStage,label:string)=>{update({stage:value});send({type:"progress",label});};
+// Report only the hostname, never the full signed CDN URL.
+self.addEventListener("securitypolicyviolation",(event:Event)=>{
+  const violation=event as SecurityPolicyViolationEvent;
+  if(violation.effectiveDirective!=="connect-src")return;
+  try{const url=new URL(violation.blockedURI);if(url.protocol==="https:")update({blockedHost:url.hostname});}catch{/* Browser may redact the URI. */}
+});
 class DiagnosticError extends Error{constructor(public code:string,message:string){super(message);}}
 function diagnoseError(error:unknown){
   const raw=error instanceof Error?error.message:String(error);
   // Keep the report local and remove signed URLs, long tokens and multiline traces.
   const detail=raw.replace(/https?:[^\s"'<>]+/gi,"[URL omitida]").replace(/[A-Za-z0-9_=-]{60,}/g,"[dato omitido]").replace(/[\r\n\t]+/g," ").slice(0,360);
-  const code=error instanceof DiagnosticError?error.code:/quota|storage|disk/i.test(raw)?"STORAGE":/out of memory|allocat|buffer size|device lost/i.test(raw)?"MEMORY_GPU":/fetch|network|http|failed to load|download/i.test(raw)?"NETWORK":report.stage==="warmup"?"INFERENCE":"ENGINE_"+report.stage.toUpperCase().replace("-","_");
-  update({code,detail});
-  const hints:Record<string,string>={NO_GPU:"No se encontró un adaptador WebGPU. Prueba Chrome o Edge actualizado con aceleración gráfica.",STORAGE:"El navegador no pudo almacenar los archivos. Comprueba el espacio disponible.",MEMORY_GPU:"El motor informó un problema de memoria o dispositivo gráfico. Cierra aplicaciones gráficas y vuelve a probar.",NETWORK:"Falló la carga de un recurso. Revisa la conexión; puedes reintentar sin borrar la caché."};
+  const code=error instanceof ModelDownloadError?(report.blockedHost&&error.code==="NETWORK"?"NETWORK_POLICY":error.code):error instanceof DiagnosticError?error.code:/quota|storage|disk/i.test(raw)?"STORAGE":/out of memory|allocat|buffer size|device lost/i.test(raw)?"MEMORY_GPU":/fetch|network|http|failed to load|download/i.test(raw)?"NETWORK":report.stage==="warmup"?"INFERENCE":"ENGINE_"+report.stage.toUpperCase().replace("-","_");
+  update({code,detail,...(error instanceof ModelDownloadError&&error.file?{failedFile:error.file}: {})});
+  const hints:Record<string,string>={NO_GPU:"No se encontró un adaptador WebGPU. Prueba Chrome o Edge actualizado con aceleración gráfica.",STORAGE:"El navegador no pudo almacenar los archivos. Comprueba el espacio disponible.",MEMORY_GPU:"El motor informó un problema de memoria o dispositivo gráfico. Cierra aplicaciones gráficas y vuelve a probar.",NETWORK:"Falló la descarga de un archivo. Revisa la conexión; puedes reintentar sin borrar la caché.",NETWORK_POLICY:"El navegador bloqueó un dominio de descarga. Consulta el destino en el diagnóstico.",MODEL_HTTP:"El servidor de archivos respondió con un error HTTP. Puedes reintentar más tarde sin borrar la caché."};
   return hints[code]??("La prueba falló en una etapa del motor. Consulta el diagnóstico; la guía verificada sigue disponible.");
 }
 const progress=(p:ProgressInfo)=>{
@@ -66,6 +73,9 @@ async function checkEngine(){
 async function load(){
   const started=performance.now();
   await checkEngine();
+  env.fetch=createModelFetch({permitted:()=>env.allowRemoteModels,onRetry:(file,attempt)=>{
+    send({type:"progress",label:"Reintentando "+file+" ("+attempt+"/3)"});
+  }});
   env.allowRemoteModels=true;
   stage("processor","Cargando procesador y tokenizer");
   processor=await AutoProcessor.from_pretrained(MODEL_ID,{revision:MODEL_REVISION,progress_callback:progress});

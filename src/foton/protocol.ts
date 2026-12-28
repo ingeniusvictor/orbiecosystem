@@ -15,5 +15,5 @@ export type WorkerOut=
 
 export const DIAGNOSTIC_TIMEOUT_MS=120*1000;
 export type DiagnosticStage="runtime"|"wasm"|"gpu"|"gpu-test"|"processor"|"model"|"warmup"|"answer"|"worker"|"timeout";
-export type DiagnosticReport={stage:DiagnosticStage;wasm:boolean|null;gpu:boolean|null;gpuTest:boolean|null;fp16:boolean|null;lastFile?:string;code?:string;detail?:string};
+export type DiagnosticReport={stage:DiagnosticStage;wasm:boolean|null;gpu:boolean|null;gpuTest:boolean|null;fp16:boolean|null;lastFile?:string;failedFile?:string;blockedHost?:string;code?:string;detail?:string};
 export const diagnosticLabels:Record<DiagnosticStage,string>={runtime:"Carga del motor",wasm:"Prueba WebAssembly",gpu:"Detección de WebGPU", "gpu-test":"Prueba WebGPU",processor:"Procesador y tokenizer",model:"Archivos y sesiones de Qwen",warmup:"Primera inferencia",answer:"Generación",worker:"Comunicación con el motor",timeout:"Tiempo límite"};

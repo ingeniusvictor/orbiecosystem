@@ -55,7 +55,8 @@ export default function FotonLabApp({path}:{path:string}){
            <dl>{([["WebAssembly",ai.diagnostic.wasm],["Adaptador WebGPU",ai.diagnostic.gpu],["Prueba de cálculo",ai.diagnostic.gpuTest],["FP16 (opcional)",ai.diagnostic.fp16]] as const).map(([name,value])=><div key={name}><dt>{name}</dt><dd data-result={String(value)}>{value===null?"Pendiente":value?"Disponible":name.includes("FP16")?"No disponible":"No superado"}</dd></div>)}</dl>
            <p>Etapa: {diagnosticLabels[ai.diagnostic.stage]}</p>
            {ai.diagnostic.code&&<p className="foton-diagnostic-error"><strong>{ai.diagnostic.code}</strong>{ai.diagnostic.detail&&<span>{ai.diagnostic.detail}</span>}</p>}
-           {ai.diagnostic.lastFile&&<p>Último archivo: {ai.diagnostic.lastFile}</p>}
+           {ai.diagnostic.failedFile?<p>Archivo afectado: {ai.diagnostic.failedFile}</p>:ai.diagnostic.lastFile&&<p>Último archivo solicitado: {ai.diagnostic.lastFile}</p>}
+           {ai.diagnostic.blockedHost&&<p>Destino bloqueado por la web: {ai.diagnostic.blockedHost}</p>}
            <button type="button" className="foton-text-action" onClick={async()=>{try{await navigator.clipboard.writeText("FOTON Lab · "+MODEL_REVISION.slice(0,7)+" · Q4\n"+JSON.stringify(ai.diagnostic,null,2));setCopyStatus("Diagnóstico copiado");}catch{setCopyStatus("Selecciona el texto del diagnóstico para copiarlo.");}}}><Clipboard size={16} aria-hidden="true"/> Copiar diagnóstico</button>
            <p role="status">{copyStatus}</p>
          </div>}

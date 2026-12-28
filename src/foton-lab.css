@@ -79,3 +79,12 @@
 .foton-rec-card:hover { border-color:#86e6f6; }
 .foton-rec-links { display:flex;gap:9px;flex-wrap:wrap; }
 .foton-rec-links a { display:inline-flex;align-items:center;gap:5px;color:#a9f0ff;font-weight:650;font-size:.78rem;min-height:44px; }
+.foton-diagnostic { display:grid;gap:8px;border:1px solid #40566d;border-radius:10px;padding:12px;color:#d2e0ee;background:#0b1927;font-size:.76rem;line-height:1.5;overflow-wrap:anywhere; }
+.foton-diagnostic>strong { color:#b5edf8;font-size:.85rem; }
+.foton-diagnostic dl { display:grid;gap:5px;margin:0; }
+.foton-diagnostic dl>div { display:flex;justify-content:space-between;align-items:baseline;gap:8px; }
+.foton-diagnostic dd { margin:0;text-align:right;color:#b6c9dc; }
+.foton-diagnostic dd[data-result=true] { color:#8de9c3; }
+.foton-diagnostic dd[data-result=false] { color:#ffbfab; }
+.foton-diagnostic-error { color:#ffbfab;display:grid;gap:4px; }
+.foton-diagnostic p:empty { display:none; }

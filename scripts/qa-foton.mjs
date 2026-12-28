@@ -71,17 +71,27 @@ try{
  await page.getByRole("button",{name:"¿Qué divisiones tiene ORBI?"}).click();assert.equal(await avatar.locator("[data-animation]").getAttribute("data-animation"),"Reposo");
  await page.getByRole("button",{name:"Desactivar avatar 3D"}).click();
  // Keep first context open for single-process Chromium.
- // Test real worker startup, block actual weight/config download after explicit consent.
+ // Real worker runtime and actual ONNX calculation, before any model requests.
  const ctx=await browser.newContext({viewport:{width:1366,height:900}});
- await ctx.addInitScript(()=>{Object.defineProperty(navigator,"gpu",{configurable:true,value:{requestAdapter:async()=>({})}});});
  const attempted=[];await ctx.route("https://huggingface.co/**",route=>{attempted.push(route.request().url());return route.abort();});
  const real=await ctx.newPage();await real.goto(base+"/foton-lab",{waitUntil:"networkidle"});
- assert.equal(attempted.length,0);await real.getByRole("checkbox").check();
- await real.getByRole("button",{name:"Activar IA local"}).click();
- await real.getByRole("button",{name:"Reintentar modelo"}).waitFor({timeout:50000});
- assert.ok(attempted.some(u=>u.includes(MODEL_REVISION)),"Pinned model download should be attempted only after consent");
+ assert.equal(attempted.length,0);
+ await real.getByRole("button",{name:"Comprobar dispositivo (sin modelo)"}).click();
+ await real.getByRole("button",{name:"Comprobar dispositivo (sin modelo)"}).waitFor({timeout:120000});
+ const diagnostic=real.locator(".foton-diagnostic");await diagnostic.waitFor();
+ console.log("REAL ONNX DIAGNOSTIC",await diagnostic.innerText());
+ assert.equal(await diagnostic.locator("dd").nth(0).innerText(),"Disponible","Real WASM MatMul must pass");
+ assert.equal(attempted.length,0,"Diagnostic must never fetch model weights");
+ if(await diagnostic.locator("dd").nth(2).innerText()==="Disponible"){
+   await real.getByRole("checkbox").check();await real.getByRole("button",{name:"Activar IA local"}).click();
+   await real.getByRole("button",{name:"Reintentar modelo"}).waitFor({timeout:120000});
+   assert.ok(attempted.some(u=>u.includes(MODEL_REVISION)));
+ }else{
+   assert.ok(await diagnostic.locator(".foton-diagnostic-error").isVisible(),"Unavailable WebGPU should report specific error");
+   assert.equal(attempted.length,0);
+ }
  await real.getByRole("button",{name:"¿Qué es PVMetrics IA?"}).click();assert.ok(await real.locator(".foton-source-grid a[href*='project-orbi-pvmetrics']").isVisible());
- console.log("PASS real worker bootstrap, pinned download attempted after consent, network failure fallback");
+ console.log("PASS live worker WASM calculation, no-model diagnostic and fallback; real Qwen not tested");
  // Explicitly simulated message transport for UI lifecycle; the model itself is not validated by this test.
  const simulated=await browser.newContext();
  await simulated.addInitScript(()=>{

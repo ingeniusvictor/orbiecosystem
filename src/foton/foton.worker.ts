@@ -95,9 +95,9 @@ async function load(){
   env.allowRemoteModels=false;
   send({type:"ready",elapsedMs:Math.round(performance.now()-started)});
 }
-async function generate(question:string,context:string,max_new_tokens=128){
+async function generate(question:string,context:string,max_new_tokens=256,history=""){
   if(!processor||!model)throw new Error("Modelo no cargado");
-  const inputs=await processor(buildFotonPrompt(question,context));
+  const inputs=await processor(buildFotonPrompt(question,context,history));
   const outputs=await model.generate({...inputs,max_new_tokens,do_sample:false,repetition_penalty:1.1});
   const tensor=outputs as unknown as {dims:number[];slice:(a:null,b:[number,null])=>unknown;dispose?:()=>void};
   const start=inputs.input_ids.dims.at(-1)!;
@@ -120,7 +120,7 @@ scope.onmessage=async e=>{
   }else if(message.type==="ask"){
     if(!processor||!model)return;
     busy=true;const t=performance.now();
-    try{const result=await generate(message.question,message.context);send({type:"answer",id:message.id,...result,elapsedMs:Math.round(performance.now()-t)});}
+    try{const result=await generate(message.question,message.context,256,message.history);send({type:"answer",id:message.id,...result,elapsedMs:Math.round(performance.now()-t)});}
     catch(error){update({stage:"answer"});send({type:"error",stage:"answer",id:message.id,message:diagnoseError(error)});}
     finally{busy=false;}
   }

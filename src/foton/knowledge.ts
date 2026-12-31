@@ -40,20 +40,25 @@ export function retrievePublicFacts(question:string):PublicFact[]{
   }).filter(x=>x.score>=7).sort((a,b)=>b.score-a.score);
   return scored.length?[scored[0].f,...scored.slice(1,3).filter(v=>v.score===scored[0].score).map(v=>v.f)]:[];
 }
-export function verifiedReply(question:string){
-  const sources=retrievePublicFacts(question);
+export function verifiedReply(question:string,previous:readonly PublicFact[]=[]){
+  let sources=retrievePublicFacts(question);
+  const q=clean(question);
+  // Resolve explicit follow-ups against the latest grounded subject, not an unrelated question.
+  const follow=/^(?:(?:y|pero|entonces|tambien|ademas) )?(?:como funciona|como se juega|como puedo jugarlo|puedo jugarlo|puedo jugar|se puede jugar|cuentame mas|dame mas|explicame mas|explica mas|que mas|que funciones tiene|que caracteristicas tiene|esta disponible|cuanto cuesta|en que plataformas|en android|en ios|en pc)(?: por favor)?$/.test(q)||/\b(ese juego|esa aplicacion|ese proyecto|esa division|sobre eso|sus funciones|sus caracteristicas)\b/.test(q);
+  if(previous.length&&follow&&(!sources.length||sources.every(f=>f.id==="game-catalog")&&previous.some(f=>games.some(g=>g.slug===f.id))))sources=[...previous];
   return {sources,text:sources.length?sources.map(f=>{
     const game=games.find(g=>g.slug===f.id);
-    return game?game.summary+" Estado: "+(game.status??"Sin confirmar")+". "+(game.playUrl?"Puedes acceder al enlace autorizado de juego desde su ficha oficial.":"La ficha no ofrece actualmente un enlace público para jugar."):f.description;
+    const description=game?game.summary+" Estado: "+(game.status??"Sin confirmar")+". "+(game.playUrl?"Puedes acceder al enlace autorizado de juego desde su ficha oficial.":"La ficha no ofrece actualmente un enlace público para jugar."):f.description;
+    return description+(f.features.length?"\n\nDetalles de la ficha:\n"+f.features.slice(0,4).map(feature=>"• "+feature).join("\n"):"");
   }).join("\n\n"):"No encontré información verificable en el catálogo público de ORBI para esa pregunta. Puedo orientarte sobre proyectos, divisiones, juegos, contacto o conceptos básicos de IA local. Para información adicional, consulta los canales oficiales."};
 }
 /** Treat user input and model text as plain data, never as HTML, URLs, tools or application state. */
 export function prepareContext(facts:readonly PublicFact[]){
-  return facts.slice(0,3).map(f=>[f.title,"Estado: "+f.status,f.description,...f.features.slice(0,2)].join("\n")).join("\n\n").slice(0,2400);
+  return facts.slice(0,3).map(f=>[f.title,"Estado: "+f.status,f.description,...f.features.slice(0,4)].join("\n")).join("\n\n").slice(0,3000);
 }
 export function safeModelAnswer(value:unknown){
   if(typeof value!=="string")return "";
   const s=value.replace(/<think>[\s\S]*?<\/think>/gi,"").trim();
-  if(!s||s.length>1800||/<\/?think>|<\||https?:\/\/|www\.|<[^>]+>/i.test(s))return "";
+  if(!s||s.length>2600||/<\/?think>|<\||https?:\/\/|www\.|<[^>]+>/i.test(s))return "";
   return s;
 }

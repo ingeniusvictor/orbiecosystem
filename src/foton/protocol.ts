@@ -3,8 +3,8 @@ export const MODEL_REVISION="1c0849d8d3084bc7d6f8d00789d3f3cec0a6fda6";
 export const MODEL_CACHE="orbi-foton-qwen35-08b-1c0849d-v1";
 export const RUNTIME_ROOT="/assets/foton-lab/runtime-v1/";
 export const LOAD_TIMEOUT_MS=10*60*1000;
-export const ANSWER_TIMEOUT_MS=120*1000;
-export type WorkerIn={type:"load"}|{type:"diagnose"}|{type:"ask";id:number;question:string;context:string};
+export const ANSWER_TIMEOUT_MS=240*1000;
+export type WorkerIn={type:"load"}|{type:"diagnose"}|{type:"ask";id:number;question:string;context:string;history:string};
 export type WorkerOut=
  |{type:"progress";label:string;loaded?:number;total?:number}
  |{type:"diagnostic";report:DiagnosticReport}

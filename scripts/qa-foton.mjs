@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {mkdir,readFile} from "node:fs/promises";
 import {releaseServer} from "./release-server.mjs";
 import {retrievePublicFacts,verifiedReply,safeModelAnswer,prepareContext} from "../src/foton/knowledge.ts";
+import {newTurn,recentHistory,completeTurn,interruptPending} from "../src/foton/conversation.ts";
 import {MODEL_REVISION,MODEL_CACHE} from "../src/foton/protocol.ts";
 const result=(q)=>retrievePublicFacts(q).map(x=>x.id);
 assert.deepEqual(result("¿Qué divisiones tiene ORBI?"),["orbi-overview"]);
@@ -20,7 +21,22 @@ assert.ok(verifiedReply("¿Qué es ORBI DASH?").text.includes("Prueba cerrada"))
 assert.ok(verifiedReply("¿Puedo jugar Nexus Serpent?").text.includes("enlace autorizado"));
 assert.equal(result("¿Qué es ORBI Energy Swarm?")[0],"orbi-energy-swarm");
 assert.equal(result("¿Qué es ORBI PVMetrics IA?")[0],"orbi-pvmetrics-ia");
-console.log("PASS retrieval source/status, unknown fallback, output constraints");
+const nexus=verifiedReply("¿Puedo jugar Nexus Serpent?");
+assert.equal(verifiedReply("¿Y cómo se juega?",nexus.sources).sources[0].id,"orbi-nexus-serpent");
+assert.deepEqual(verifiedReply("¿Y cuántas estrellas tiene Andrómeda?",nexus.sources).sources,[]);
+assert.equal(verifiedReply("¿Y qué es ORBI DASH?",nexus.sources).sources[0].id,"orbi-dash");
+assert.equal(verifiedReply("¿Y puedo jugar?",nexus.sources).sources[0].id,"orbi-nexus-serpent");
+let turns=[newTurn(1,"¿Puedo jugar Nexus Serpent?",[],true)];
+turns.push(newTurn(2,"¿Y cómo se juega?",turns,true));
+assert.ok(recentHistory(turns,2).includes("ORBI Nexus Serpent"));
+assert.equal(turns[1].reply.sources[0].id,"orbi-nexus-serpent");
+const answer={id:1,text:"Prueba",tokens:1,elapsedMs:100};
+turns=completeTurn(turns,1,answer);
+assert.equal(turns[0].status,"complete");assert.equal(turns[1].status,"queued");
+assert.deepEqual(completeTurn(turns,99,answer),turns);
+assert.equal(interruptPending(turns)[1].status,"interrupted");
+assert.equal(interruptPending(turns)[0].generated.text,"Prueba");
+console.log("PASS retrieval, followups, unknown fallback, turn association and output constraints");
 const output=process.env.QA_OUT||"/tmp/orbi13-qa";await mkdir(output,{recursive:true});
 const server=releaseServer();await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-dev-shm-usage","--single-process","--no-zygote","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
@@ -53,6 +69,8 @@ try{
  await page.getByRole("button",{name:"Enviar",exact:true}).click();
  await page.waitForFunction(()=>["Idea","Habla"].includes(document.querySelector(".foton-lab-avatar [data-animation]")?.dataset.animation));
  assert.ok(await page.locator(".foton-source-grid a[href='/juegos/orbi-dash']").isVisible());
+ assert.equal(await page.locator(".foton-chat-turn").count(),2);
+ assert.ok(await page.locator(".foton-chat-turn").first().getByText("¿Puedo jugar Nexus Serpent?",{exact:true}).count());
  await page.screenshot({path:output+"/avatar-answer.jpg",quality:86});
  await page.getByRole("textbox",{name:"Pregunta para FOTON local"}).fill("¿Cuántas estrellas tiene Andrómeda?");
  await page.getByRole("button",{name:"Enviar",exact:true}).click();
@@ -96,18 +114,38 @@ try{
  const simulated=await browser.newContext();
  await simulated.addInitScript(()=>{
    Object.defineProperty(navigator,"gpu",{configurable:true,value:{requestAdapter:async()=>({})}});
+   window.__asks=[];window.__active=0;window.__maxActive=0;
    window.Worker=class {onmessage=null;onerror=null;onmessageerror=null;dead=false;
     postMessage(m){if(m.type==="load"){setTimeout(()=>!this.dead&&this.onmessage?.({data:{type:"progress",label:"Prueba de carga",loaded:10,total:100}}),50);setTimeout(()=>!this.dead&&this.onmessage?.({data:{type:"ready",elapsedMs:230}}),500);}
-      else setTimeout(()=>!this.dead&&this.onmessage?.({data:{type:"answer",id:m.id,text:"Respuesta de prueba del protocolo.",elapsedMs:150,tokens:8}}),250);}
+      else if(m.type==="ask"){window.__asks.push(m);window.__active++;window.__maxActive=Math.max(window.__maxActive,window.__active);setTimeout(()=>{window.__active--;if(!this.dead)this.onmessage?.({data:{type:"answer",id:m.id,text:"Respuesta de prueba "+m.id,elapsedMs:800,tokens:8}});},1000);}}
     terminate(){this.dead=true;}
    };
  });
  const mock=await simulated.newPage();await mock.goto(base+"/foton-lab",{waitUntil:"networkidle"});await mock.getByRole("checkbox").check();
  await mock.getByRole("button",{name:"Activar IA local"}).click();await mock.getByRole("button",{name:"Cancelar descarga"}).click();assert.ok(await mock.getByRole("button",{name:"Activar IA local"}).isVisible());
  await mock.getByRole("button",{name:"Activar IA local"}).click();await mock.getByRole("button",{name:"Liberar IA"}).waitFor();
- await mock.getByRole("button",{name:"¿Qué divisiones tiene ORBI?"}).click();await mock.getByText("Respuesta de prueba del protocolo.").waitFor();
- await mock.getByRole("button",{name:"Borrar caché del modelo"}).click();await mock.getByText(/Caché del modelo eliminada/).waitFor();assert.equal(await mock.locator(".foton-generated").count(),0);/* Context closes with browser. */
- console.log("PASS simulated worker protocol: cancellation, ready, generation UI, cache unload (not Qwen inference)");
+ const input=mock.getByRole("textbox",{name:"Pregunta para FOTON local"});
+ const send=mock.getByRole("button",{name:"Enviar",exact:true});
+ await mock.getByRole("button",{name:"¿Puedo jugar Nexus Serpent?"}).click();
+ await mock.getByText("Generando una síntesis experimental en el dispositivo…").waitFor();
+ assert.ok(await input.isEnabled());
+ await input.fill("¿Y cómo se juega?");await send.click();
+ await mock.getByRole("button",{name:"¿Qué es PVMetrics IA?"}).click();
+ assert.equal(await mock.locator(".foton-chat-turn").count(),3);
+ assert.ok(await mock.locator(".foton-chat-turn").nth(1).locator("a[href='/juegos/orbi-nexus-serpent']").count());
+ for(let i=1;i<=3;i++)await mock.locator(`[data-turn="${i}"]`).getByText("Respuesta de prueba "+i).waitFor({state:"attached"});
+ assert.equal(await mock.evaluate(()=>window.__maxActive),1);
+ assert.ok(await mock.evaluate(()=>window.__asks[1].history.includes("ORBI Nexus Serpent")&&window.__asks[1].context.includes("Nexus Serpent")));
+ assert.equal(await mock.locator(".foton-chat-turn").count(),3);
+ await mock.getByRole("button",{name:"¿Qué divisiones tiene ORBI?"}).click();
+ await mock.locator('[data-turn="4"]').getByText(/Generando una síntesis/).waitFor();
+ await mock.getByRole("button",{name:"Limpiar conversación"}).click();
+ await input.fill("¿Qué es la IA local?");await send.click();
+ await mock.getByText("Respuesta de prueba 5").waitFor();
+ assert.equal(await mock.locator(".foton-chat-turn").count(),1);
+ assert.equal(await mock.getByText("Respuesta de prueba 4",{exact:true}).count(),0);
+ await mock.getByRole("button",{name:"Borrar caché del modelo"}).click();await mock.getByText(/Caché del modelo eliminada/).waitFor();assert.equal(await mock.locator(".foton-generated").count(),1);
+ console.log("PASS simulated worker: continuous conversation, 3 serialized answers, followup context, old in-flight result isolation, cache unload preserves history (not Qwen inference)");
  const h=await fetch(base+"/foton-lab"),k=await fetch(base+"/climate-recovery"),child=await fetch(base+"/juegos/orbi-blocks-kids"),worker=await fetch(base+"/assets/foton-lab/runtime-v1/ort-asyncify.mjs");
  assert.ok(h.headers.get("content-security-policy").includes("wasm-unsafe-eval"));assert.ok(!h.headers.get("content-security-policy").includes("https://huggingface.co"));assert.ok(!k.headers.get("content-security-policy").includes("wasm-unsafe-eval"));assert.ok(!child.headers.get("content-security-policy").includes("wasm-unsafe-eval"));assert.ok(worker.headers.get("content-security-policy").includes("https://huggingface.co"));assert.equal(worker.status,200);
  console.log("PASS scoped worker network policy and child / competition isolation");

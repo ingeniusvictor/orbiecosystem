@@ -88,3 +88,11 @@
 .foton-diagnostic dd[data-result=false] { color:#ffbfab; }
 .foton-diagnostic-error { color:#ffbfab;display:grid;gap:4px; }
 .foton-diagnostic p:empty { display:none; }
+
+/* Continuous conversation: history scrolls independently, composer remains reachable. */
+.foton-lab-messages { max-height:clamp(360px,65dvh,740px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#496a83 #0b1826; }
+.foton-chat-turn { display:flex; flex-direction:column; gap:12px; flex-shrink:0; min-width:0; }
+.foton-chat-turn+.foton-chat-turn { padding-top:9px; border-top:1px solid #233c50; }
+.foton-turn-queued { display:flex; align-items:center; color:#aebed5; font-size:.82rem; border-left-color:#59708c; }
+.foton-chat-queue { color:#b4d6e8; font-size:.78rem; padding:0 22px 10px; }
+@media(max-width:580px) { .foton-lab-messages { max-height:58dvh; min-height:260px; } .foton-chat-queue { padding:0 15px 10px; } }

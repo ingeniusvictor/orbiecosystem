@@ -2,10 +2,10 @@ import {useEffect,useRef,useState} from "react";
 import {ANSWER_TIMEOUT_MS,LOAD_TIMEOUT_MS,DIAGNOSTIC_TIMEOUT_MS,MODEL_CACHE,type DiagnosticReport,type DiagnosticStage,type WorkerIn,type WorkerOut} from "./protocol";
 import {safeModelAnswer} from "./knowledge";
 type State="idle"|"checking"|"loading"|"ready"|"generating"|"error"|"unsupported";
-type Result={text:string;elapsedMs:number;tokens:number};
+export type LocalModelResult={id:number;text:string;elapsedMs:number;tokens:number};
 export function useLocalModel(){
  const [state,setState]=useState<State>("idle"),[status,setStatus]=useState("IA desactivada"),[progress,setProgress]=useState<{loaded:number;total:number}|null>(null);
- const [result,setResult]=useState<Result|null>(null),[compatible,setCompatible]=useState<boolean|null>(null),[loadTime,setLoadTime]=useState<number|null>(null);
+ const [result,setResult]=useState<LocalModelResult|null>(null),[compatible,setCompatible]=useState<boolean|null>(null),[loadTime,setLoadTime]=useState<number|null>(null);
  const [cachedFiles,setCachedFiles]=useState<number|null>(null);
  const [diagnostic,setDiagnostic]=useState<DiagnosticReport|null>(null),[testing,setTesting]=useState(false);
  const worker=useRef<Worker|null>(null),sequence=useRef(0),timer=useRef<number|undefined>(undefined),current=useRef<State>("idle"),request=useRef(0);
@@ -57,7 +57,7 @@ export function useLocalModel(){
         if(m.type==="progress"){if(current.current!=="loading"&&current.current!=="checking")return;setStatus(m.label);setProgress(typeof m.loaded==="number"&&typeof m.total==="number"&&m.total>0?{loaded:m.loaded,total:m.total}:null);}
         if(m.type==="checked"){stop("Pruebas básicas de WebAssembly y WebGPU superadas. Puedes activar Qwen.");}
         if(m.type==="ready"){clearTimer();setProgress(null);setLoadTime(m.elapsedMs);transition("ready","Qwen cargado · inferencia de prueba completada");}
-        if(m.type==="answer"&&m.id===request.current){clearTimer();const text=safeModelAnswer(m.text);setResult(text?{...m,text}:null);transition("ready",text?"Respuesta experimental recibida":"El modelo no produjo texto utilizable. Consulta la evidencia.");}
+        if(m.type==="answer"&&m.id===request.current){clearTimer();const text=safeModelAnswer(m.text);setResult({...m,text});transition("ready",text?"Respuesta experimental recibida":"El modelo no produjo texto utilizable. Consulta la evidencia.");}
         if(m.type==="error")fail(m.message);
       };
       instance.onerror=()=>{localError("worker","WORKER_ERROR","El navegador no pudo ejecutar el worker; comprueba el navegador y sus permisos.");fail("No se pudo iniciar o ejecutar el motor. La guía verificada sigue disponible.");};
@@ -66,11 +66,11 @@ export function useLocalModel(){
       instance.postMessage({type:mode} satisfies WorkerIn);
    }catch{if(run===sequence.current){localError("worker","WORKER_START","No se pudo crear el motor local.");fail("Error al comprobar el dispositivo o cargar el motor.");}}
  }
- function ask(question:string,context:string){
+ function ask(id:number,question:string,context:string,history:string){
    if(current.current!=="ready"||!worker.current)return false;
-   setResult(null);transition("generating","FOTON está generando en tu dispositivo…");const id=++request.current;
+   setResult(null);transition("generating","FOTON está generando en tu dispositivo…");request.current=id;
    timer.current=window.setTimeout(()=>{localError("timeout","ANSWER_TIMEOUT","La generación superó el tiempo límite.");fail("La respuesta superó el tiempo límite. Consulta la evidencia verificada.");},ANSWER_TIMEOUT_MS);
-   worker.current.postMessage({type:"ask",id,question,context} satisfies WorkerIn);return true;
+   worker.current.postMessage({type:"ask",id,question,context,history} satisfies WorkerIn);return true;
  }
  async function clearCache(){
    stop();setResult(null);

@@ -2,33 +2,52 @@ import {useEffect,useRef,useState} from "react";
 import { ArrowLeft,ArrowRight, Bot,Box, Cpu, Clipboard, Database, Eraser, HardDrive, MessageCircle, ShieldCheck, Sparkles, Square, Zap } from "lucide-react";
 import CorporateShell from "./components/CorporateShell";
 import AnimatedFoton,{type FotonState} from "./components/AnimatedFoton";
-import {prepareContext,verifiedReply,publicFacts} from "./foton/knowledge";
+import {prepareContext,publicFacts} from "./foton/knowledge";
 import {diagnosticLabels,MODEL_REVISION} from "./foton/protocol";
 import {useLocalModel} from "./foton/useLocalModel";
+import {completeTurn,interruptPending,MAX_PENDING,newTurn,recentHistory,type ConversationTurn} from "./foton/conversation";
 const prompts=["¿Qué divisiones tiene ORBI?","¿Puedo jugar Nexus Serpent?","¿Qué es PVMetrics IA?","¿Qué es la IA local?"];
 export default function FotonLabApp({path}:{path:string}){
  const ai=useLocalModel();
- const [draft,setDraft]=useState(""),[question,setQuestion]=useState(""),[reply,setReply]=useState<ReturnType<typeof verifiedReply>|null>(null);
+ const [draft,setDraft]=useState(""),[turns,setTurns]=useState<ConversationTurn[]>([]);
  const [consent,setConsent]=useState(false),[avatarEnabled,setAvatarEnabled]=useState(false),[signal,setSignal]=useState(0),[avatarPhase,setAvatarPhase]=useState<FotonState>("greeting");
- const [lastWasThanks,setLastWasThanks]=useState(false);
  const [copyStatus,setCopyStatus]=useState("");
- const field=useRef<HTMLInputElement>(null);
+ const field=useRef<HTMLInputElement>(null),messages=useRef<HTMLDivElement>(null),stickToBottom=useRef(true),nextId=useRef(0),inFlight=useRef<number|null>(null);
+ const pending=turns.filter(t=>t.status==="queued"||t.status==="generating").length;
+ const queueFull=pending>=MAX_PENDING;
  const loading=ai.state==="checking"||ai.state==="loading", generating=ai.state==="generating", active=loading||generating||ai.state==="ready";
  useEffect(()=>{
-   if(ai.state==="generating")setAvatarPhase("thinking");
-   else if(ai.state==="error"||ai.state==="unsupported")setAvatarPhase("error");
-   else if(ai.result){setAvatarPhase("answer");setSignal(s=>s+1);}
-   else if(ai.state==="loading")setAvatarPhase("thinking");
-   else if(ai.state==="ready")setAvatarPhase("greeting");
- },[ai.state,ai.result]);
+   const id=inFlight.current;
+   if(id!==null&&ai.state==="ready"&&ai.result?.id===id){
+     inFlight.current=null;const result=ai.result;setTurns(list=>completeTurn(list,id,result));
+     if(turns.some(t=>t.id===id)){setAvatarPhase(result.text?"answer":"idle");setSignal(s=>s+1);}return;
+   }
+   if(ai.state==="idle"||ai.state==="error"||ai.state==="unsupported"){
+     inFlight.current=null;
+     if(pending)setTurns(interruptPending);
+     if(ai.state!=="idle")setAvatarPhase("error");
+     return;
+   }
+   if(ai.state==="ready"&&inFlight.current===null){
+     const next=turns.find(t=>t.status==="queued");
+     if(next&&ai.ask(next.id,next.question,prepareContext(next.reply.sources),recentHistory(turns,next.id))){
+       inFlight.current=next.id;setTurns(list=>list.map(t=>t.id===next.id?{...t,status:"generating"}:t));setAvatarPhase("thinking");
+     }else if(!next){setAvatarPhase(p=>p==="thinking"?"idle":p);}
+   }
+   if(ai.state==="loading"||ai.state==="checking"||ai.state==="generating")setAvatarPhase("thinking");
+ },[ai.state,ai.result,turns,pending]);
+ useEffect(()=>{const node=messages.current;if(node&&stickToBottom.current)node.scrollTop=node.scrollHeight;},[turns]);
  function submit(value:string){
-   const q=value.trim().slice(0,300);if(!q||generating)return;
-   const answer=verifiedReply(q);
-   ai.clearResult();setQuestion(q);setReply(answer);setDraft("");setSignal(s=>s+1);
-   const thanks=/^(muchas )?gracias[!. ]*$/i.test(q);setLastWasThanks(thanks);
-   if(thanks){setAvatarPhase("thanks");return;}
-   if(answer.sources.length===0){setAvatarPhase("confused");return;}
-   if(ai.ask(q,prepareContext(answer.sources)))setAvatarPhase("thinking");else setAvatarPhase("answer");
+   const q=value.trim().slice(0,300);if(!q||queueFull)return;
+   const turn=newTurn(++nextId.current,q,turns,ai.state==="ready"||generating);
+   stickToBottom.current=true;setTurns(list=>[...list,turn]);setDraft("");setSignal(s=>s+1);
+   if(!generating){setAvatarPhase(turn.thanks?"thanks":turn.reply.sources.length?turn.status==="queued"?"thinking":"answer":"confused");}
+   field.current?.focus({preventScroll:true});
+ }
+ function clearConversation(){
+   // An in-progress generation may finish in the worker; its old id cannot enter the new history.
+   // No worker restart or model release is needed.
+   setTurns([]);setDraft("");stickToBottom.current=true;setAvatarPhase(generating?"thinking":"greeting");field.current?.focus({preventScroll:true});
  }
  return <CorporateShell path={path}><div className="orbi-wrap orbi-inner-page foton-lab">
    <a className="orbi-breadcrumb" href="/#foton-prime"><ArrowLeft size={17} aria-hidden="true"/> FOTON Prime</a>
@@ -70,22 +89,25 @@ export default function FotonLabApp({path}:{path:string}){
        </div>
      </aside>
      <section className="foton-lab-chat" aria-labelledby="foton-lab-chat-title">
-       <div className="foton-chat-heading"><div><p className="foton-chat-mode"><ShieldCheck size={17} aria-hidden="true"/> Conocimiento público · disponible</p><h2 id="foton-lab-chat-title">Conversa con FOTON</h2></div><button type="button" className="foton-text-action" onClick={()=>{if(generating)ai.stop();ai.clearResult();setReply(null);setQuestion("");setDraft("");setAvatarPhase("greeting");field.current?.focus();}}>Limpiar conversación</button></div>
-       <div className="foton-lab-messages" aria-live="polite">
-       {!reply?<div className="foton-lab-welcome"><Bot size={28} aria-hidden="true"/><h3>¿Qué quieres descubrir?</h3><p>Pregúntame por nuestros proyectos, juegos, divisiones o conceptos básicos de IA local. Puedo consultar {publicFacts.length} registros de conocimiento público sin utilizar el modelo.</p></div>:<>
-         <div className="foton-lab-question"><span>Tú</span><p>{question}</p></div>
-         <div className="foton-lab-response"><p className="foton-response-label"><Database size={17} aria-hidden="true"/> Respuesta verificada</p><p>{lastWasThanks?"¡De nada! Me alegra acompañarte en el universo ORBI.":reply.text}</p>
-         {reply.sources.length>0&&<div className="foton-source-grid">{reply.sources.map(f=><a key={f.id} href={f.href}><span>{f.status}</span><strong>{f.title}</strong><span>Consultar ficha <ArrowRight size={15} aria-hidden="true"/></span></a>)}</div>}
-         {reply.sources.length===0&&!lastWasThanks&&<a className="foton-text-action" href="/contacto">Consultar canales oficiales <ArrowRight size={16} aria-hidden="true"/></a>}</div>
-         {generating&&<div className="foton-generated"><Sparkles size={18} aria-hidden="true"/> Generando una síntesis experimental en el dispositivo…</div>}
-         {ai.result&&<div className="foton-generated"><p className="foton-response-label"><Sparkles size={17} aria-hidden="true"/> Síntesis generada por Qwen · experimental</p><p>{ai.result.text}</p><p className="foton-lab-note">{(ai.result.elapsedMs/1000).toFixed(1)} s · {ai.result.tokens} tokens generados. Puede contener errores; contrasta con las fichas de arriba.</p></div>}
-       </>}
+       <div className="foton-chat-heading"><div><p className="foton-chat-mode"><ShieldCheck size={17} aria-hidden="true"/> Conocimiento público · disponible</p><h2 id="foton-lab-chat-title">Conversa con FOTON</h2></div><button type="button" className="foton-text-action" onClick={clearConversation} disabled={!turns.length}>Limpiar conversación</button></div>
+       <div ref={messages} className="foton-lab-messages" role="log" tabIndex={0} aria-label="Conversación con FOTON" aria-live="polite" onScroll={e=>{const node=e.currentTarget;stickToBottom.current=node.scrollHeight-node.scrollTop-node.clientHeight<100;}}>
+       {!turns.length?<div className="foton-lab-welcome"><Bot size={28} aria-hidden="true"/><h3>¿Qué quieres descubrir?</h3><p>Pregúntame por nuestros proyectos, juegos, divisiones o conceptos básicos de IA local. Puedo consultar {publicFacts.length} registros de conocimiento público sin utilizar el modelo.</p></div>:turns.map(turn=><article className="foton-chat-turn" key={turn.id} data-turn={turn.id}>
+         <div className="foton-lab-question"><span>Tú</span><p>{turn.question}</p></div>
+         <div className="foton-lab-response"><p className="foton-response-label"><Database size={17} aria-hidden="true"/> Respuesta verificada</p><p>{turn.thanks?"¡De nada! Me alegra acompañarte en el universo ORBI.":turn.reply.text}</p>
+         {turn.reply.sources.length>0&&!turn.thanks&&<div className="foton-source-grid">{turn.reply.sources.map(f=><a key={f.id} href={f.href}><span>{f.status}</span><strong>{f.title}</strong><span>Consultar ficha <ArrowRight size={15} aria-hidden="true"/></span></a>)}</div>}
+         {turn.reply.sources.length===0&&!turn.thanks&&<a className="foton-text-action" href="/contacto">Consultar canales oficiales <ArrowRight size={16} aria-hidden="true"/></a>}</div>
+         {turn.status==="queued"&&<div className="foton-generated foton-turn-queued"><Sparkles size={18} aria-hidden="true"/> En espera de la respuesta anterior.</div>}
+         {turn.status==="generating"&&<div className="foton-generated"><Sparkles size={18} aria-hidden="true"/> Generando una síntesis experimental en el dispositivo…</div>}
+         {turn.status==="interrupted"&&<p className="foton-lab-note">Síntesis no disponible. La respuesta verificada sigue aquí.</p>}
+         {turn.generated&&<div className="foton-generated"><p className="foton-response-label"><Sparkles size={17} aria-hidden="true"/> Síntesis generada por Qwen · experimental</p><p>{turn.generated.text}</p><p className="foton-lab-note">{(turn.generated.elapsedMs/1000).toFixed(1)} s · {turn.generated.tokens} tokens generados. Contrasta con la información verificada.</p></div>}
+       </article>)}
        </div>
-       <div className="foton-lab-prompts" role="group" aria-label="Preguntas de ejemplo">{prompts.map(p=><button type="button" key={p} disabled={generating} onClick={()=>submit(p)}>{p}</button>)}</div>
+       <div className="foton-lab-prompts" role="group" aria-label="Preguntas de ejemplo">{prompts.map(p=><button type="button" key={p} disabled={queueFull} onClick={()=>submit(p)}>{p}</button>)}</div>
        <form className="foton-lab-form" onSubmit={e=>{e.preventDefault();submit(draft);}}>
-         <label className="sr-only" htmlFor="foton-local-question">Pregunta para FOTON local</label><input ref={field} id="foton-local-question" maxLength={300} value={draft} placeholder="Pregunta sobre un proyecto…" onChange={e=>{setDraft(e.target.value);if(!generating&&!loading)setAvatarPhase(e.target.value?"listening":"idle");}} disabled={generating}/><button type="submit" className="orbi-action primary" disabled={!draft.trim()||generating}><MessageCircle size={18} aria-hidden="true"/><span>Enviar</span></button>
+         <label className="sr-only" htmlFor="foton-local-question">Pregunta para FOTON local</label><input ref={field} id="foton-local-question" maxLength={300} value={draft} placeholder="Escribe tu siguiente pregunta…" onChange={e=>{setDraft(e.target.value);if(!generating&&!loading)setAvatarPhase(e.target.value?"listening":"idle");}}/><button type="submit" className="orbi-action primary" disabled={!draft.trim()||queueFull}><MessageCircle size={18} aria-hidden="true"/><span>Enviar</span></button>
        </form>
-       <p className="foton-lab-privacy"><ShieldCheck size={16} aria-hidden="true"/> Sin búsqueda web, WhatsApp ni herramientas externas. Evita introducir datos personales.</p>
+       {pending>0&&<p className="foton-chat-queue" role="status">{queueFull?"Cola llena. Puedes escribir otra pregunta mientras termina una respuesta.":generating?`FOTON está pensando · ${pending} de ${MAX_PENDING} consultas pendientes. Puedes seguir preguntando.`:`Preparando ${pending} consulta(s).`}</p>}
+       <p className="foton-lab-privacy"><ShieldCheck size={16} aria-hidden="true"/> Historial solo en esta sesión · procesamiento local, sin búsqueda web ni WhatsApp. Evita introducir datos personales.</p>
      </section>
    </div>
    <noscript><p>Activa JavaScript para probar el laboratorio. Puedes explorar el <a href="/showroom">catálogo público ORBI</a> sin JavaScript.</p></noscript>

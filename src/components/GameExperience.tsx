@@ -4,9 +4,9 @@ import { gamePath, type Game } from "../content/games";
 import { gameThumb } from "./DivisionVisual";
 
 export function GameWorldSelector({games}:{games:readonly Game[]}) {
-  const [selected,setSelected]=useState(0);
+  const [selected,setSelected]=useState(()=>Math.max(0,games.findIndex(g=>g.slug==="orbi-nexus-chess")));
   const game=games[selected];
-  const media=game.gallery.find(m=>/play3|worlds|gameplay\.webp|builder/.test(m.src))??game.gallery[0];
+  const media=game.gallery.find(m=>/play3|worlds|gameplay\.webp|builder|chess-v040-duel/.test(m.src))??game.gallery[0];
   return <div className={`world-explorer game-accent-${game.accent}`}>
     <div className="world-selector" role="group" aria-label="Seleccionar mundo">
       {games.map((g,i)=><button key={g.slug} className={`world-select game-accent-${g.accent}`} type="button" aria-pressed={selected===i} aria-controls="world-selection" onClick={()=>setSelected(i)}><img src={gameThumb(g.image,360)} alt="" loading="lazy"/><span><strong>{g.name.replace("ORBI ","")}</strong><small>{g.status}</small></span></button>)}

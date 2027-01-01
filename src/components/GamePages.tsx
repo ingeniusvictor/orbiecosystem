@@ -36,7 +36,7 @@ export function GameCatalog() {
       <div className="game-energy-wrap"><div className="division-energy-field energy-games" aria-hidden="true"><i/><i/><i/></div><GameCollage/></div>
     </section>
     <section id="catalogo" className="game-section game-catalog-section">
-      <div className="game-section-heading"><div><p className="game-genre">Multiverso ORBI</p><h2>Elige tu experiencia.</h2></div><p>Acción, táctica, arcade y construcción libre. Descubre qué hace único a cada mundo.</p></div>
+      <div className="game-section-heading"><div><p className="game-genre">Multiverso ORBI</p><h2>Elige tu experiencia.</h2></div><p>Acción, estrategia, arcade, construcción libre y ajedrez cinematográfico. Descubre cinco experiencias del universo ORBI.</p></div>
       <GameWorldSelector games={main}/>
       <a className="orbi-action secondary" style={{marginTop:"18px"}} href="/showroom#games">Explorar juegos en el Showroom <ArrowUpRight size={18} aria-hidden="true"/></a>
     </section>

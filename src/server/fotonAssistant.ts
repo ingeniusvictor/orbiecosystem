@@ -1,3 +1,4 @@
+import { games, gamePath } from "../content/games.js";
 import { searchWithExa } from "./providers/exaSearchProvider.js";
 import { searchNotionKnowledge } from "./providers/notionKnowledgeProvider.js";
 
@@ -90,6 +91,10 @@ function classifyIntent(question: string): FotonAssistantMode {
     "domotica",
     "sleep",
     "game",
+    "chess",
+    "ajedrez",
+    "juego",
+    "jugar",
     "radar",
     "ia",
     "automatizacion",
@@ -118,6 +123,15 @@ function answerFromOrbiKnowledge(question: string): FotonAssistantResponse {
   let answer =
     "ORBI Ecosystem es un ecosistema tecnológico creado desde Chile para convertir ideas, necesidades y procesos reales en soluciones digitales, contenido técnico, automatización, inteligencia artificial, educación, energía solar, domótica, bienestar digital y experiencias interactivas.";
 
+  const chess = games.find(g => g.slug === "orbi-nexus-chess");
+  if (chess && /\b(?:chess|ajedrez)\b/.test(q)) {
+    return {
+      mode: "orbi_knowledge", status: "answered", confidence: "high",
+      answer: chess.summary + " Estado: " + chess.status + ". " + chess.features.join(" · ") + ". Puedes jugar en la beta web; la experiencia continúa evolucionando.",
+      suggestedActions: [{label:"Ver ficha de Nexus Chess", href:gamePath(chess)}, ...(chess.playUrl ? [{label:"Jugar Nexus Chess", href:chess.playUrl}] : [])],
+      sources:[{label:"Catálogo oficial ORBI Game System", type:"internal", status:"active", url:gamePath(chess)}],
+    };
+  }
   if (normalizedIncludes(q, ["divisiones","division"])) {
     answer="ORBI cuenta con seis divisiones: Development System, Corporate System, Academy, Instalaciones y Servicios (solar y automatización), Sleep Frequencies y Game System. Radar IA es una línea editorial transversal.";
   } else if (normalizedIncludes(q, ["automatizacion web", "automatizacion de procesos", "automacion web", "automatizar un web", "automatizar una web", "automatizar pagina", "flujo", "workflow", "webhook", "proceso manual"])) {
@@ -143,7 +157,7 @@ function answerFromOrbiKnowledge(question: string): FotonAssistantResponse {
       "ORBI Sleep Frequencies es la línea de bienestar digital de ORBI. Crea ambientes sonoros, frecuencias y experiencias audiovisuales gratuitas para acompañar momentos de calma; no son tratamientos médicos.";
   } else if (normalizedIncludes(q, ["game", "juego", "videojuego", "gamificacion"])) {
     answer =
-      "ORBI Game System es la división creativa para videojuegos, mundos interactivos, narrativa, personajes ORBI, experiencias lúdicas y aprendizaje gamificado.";
+      "ORBI Game System es la división creativa para videojuegos, mundos interactivos, narrativa, personajes ORBI, experiencias lúdicas y aprendizaje gamificado. Catálogo: " + games.map(g=>g.name+" ("+g.status+")").join(" · ") + ".";
   } else if (normalizedIncludes(q, ["radar", "noticias", "tecnologia", "tendencias"])) {
     answer =
       "ORBI Radar IA & Tecnología es el frente informativo del ecosistema: investiga, filtra y explica avances de IA, tecnología y oportunidades para convertir ruido informativo en conocimiento útil.";

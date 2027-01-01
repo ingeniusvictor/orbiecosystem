@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import fotonHandler from "../api/foton-chat.ts";
+import { engagementResponse } from "../src/engagement/server.ts";
 import { gzipSync } from "node:zlib";
 
 const root = resolve(process.env.ORBI_DIST || "dist");
@@ -12,10 +13,17 @@ const avatarCsp = config.headers.find(h=>h.source==="/foton-lab").headers[0].val
 const avatarPages=new Set(["/","/divisiones/desarrollo","/divisiones/empresas","/divisiones/academy","/divisiones/instalaciones","/divisiones/sleep","/juegos","/foton-lab"]);
 const workerCsp = config.headers.find(h=>h.source==="/assets/foton-lab/:path*").headers[0].value;
 const mime = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json",".xml":"application/xml",".txt":"text/plain; charset=utf-8",".webp":"image/webp",".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".svg":"image/svg+xml",".woff2":"font/woff2",".mp4":"video/mp4",".mp3":"audio/mpeg",".ogg":"audio/ogg",".vtt":"text/vtt"};
-export function releaseServer({compression=true,security=true} = {}) {
+export function releaseServer({compression=true,security=true,engagementDB=undefined} = {}) {
   return createServer(async(req,res)=>{
     try {
       const path = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
+      if(path==="/api/engagement"){
+        const parts=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>160){res.writeHead(413).end();return;}parts.push(chunk);}
+        const request=new Request("http://"+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==="POST"?{body:Buffer.concat(parts)}:{})});
+        const response=await engagementResponse(request,engagementDB);
+        res.writeHead(response.status,Object.fromEntries(response.headers));
+        res.end(Buffer.from(await response.arrayBuffer()));return;
+      }
       if(path==="/api/foton-chat"){
         const parts=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>4096){res.writeHead(413).end();return;}parts.push(chunk);}
         req.body=Buffer.concat(parts).toString("utf8");res.status=code=>{res.statusCode=code;return res};res.json=body=>{res.setHeader("Content-Type","application/json");res.end(JSON.stringify(body))};await fotonHandler(req,res);return;

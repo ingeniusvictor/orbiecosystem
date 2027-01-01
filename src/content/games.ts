@@ -141,32 +141,26 @@ export const games: readonly Game[] = [
     faq: [{ question: "¿Para qué edades está pensado?", answer: "Para niños de 3 a 8 años, con acompañamiento de madres, padres o cuidadores." }, { question: "¿Tiene publicidad o requiere registro?", answer: "No. Blocks Kids no tiene anuncios ni solicita crear una cuenta." }, { question: "¿Dónde quedan guardadas las construcciones?", answer: "En el navegador del dispositivo. Borrar los datos del navegador puede eliminar lo guardado." }]
   },
   {
-    slug: "orbi-nexus-chess", name: "ORBI Nexus Chess", genre: "Ajedrez del multiverso ORBI", status: "En desarrollo",
-    tagline: "Aprende. Piensa. Juega.",
-    summary: "Un prototipo de ajedrez del multiverso ORBI, con academia de siete misiones, partida local y dos niveles de IA.",
+    slug: "orbi-nexus-chess", name: "ORBI Nexus Chess", genre: "Ajedrez táctico · combates 3D", status: "Beta",
+    tagline: "Cada captura despierta a un guardián.",
+    summary: "Ajedrez del universo ORBI con guardianes 3D, capturas cinematográficas, cinco mundos, diez misiones de Academia y desafíos contra rivales de IA local.",
     description: [
-      "ORBI Nexus Chess es un proyecto de ajedrez que lleva la estrategia clásica al multiverso ORBI. La propuesta mantiene al tablero y las decisiones del jugador en el centro de la experiencia, mientras explora una presentación visual inspirada en el universo energético. La intención es combinar la claridad de las reglas conocidas con una identidad original, sin que los efectos del entorno impidan comprender las piezas y sus movimientos.",
-      "El proyecto contempla una academia de siete misiones. La academia propone acercarse al juego mediante desafíos organizados, de modo que la práctica no tenga que comenzar directamente con una partida completa. Cada misión forma parte del recorrido de aprendizaje que se está construyendo. La idea es ofrecer un espacio para detenerse, observar la situación del tablero y pensar antes de tomar una decisión.",
-      "Nexus Chess incluye partidas locales y enfrentamientos contra dos niveles de inteligencia artificial en el prototipo. Estas opciones representan distintas maneras de practicar: compartir una partida con otra persona o entrenar decisiones frente a un oponente automatizado. El tablero alternativo en dos dimensiones y la presentación en tres dimensiones forman parte del enfoque visual documentado del proyecto. Elegir cómo observar el juego puede ayudar a concentrarse en las posiciones y en el razonamiento de cada movimiento.",
-      "La división Game System trabaja en esta experiencia para unir la paciencia, la estrategia y el lenguaje visual de ORBI. Actualmente se encuentra en desarrollo y todavía requiere refinamiento, por lo que esta página muestra la dirección del proyecto y su propuesta de juego, no la disponibilidad definitiva. Las capturas identificadas como prototipo reflejan el estado de una versión de desarrollo. No se anuncia una fecha de lanzamiento, un servicio de partidas en línea ni funciones competitivas sin confirmación. Los detalles pueden cambiar a medida que se complete la experiencia."
+      "ORBI Nexus Chess transforma cada captura de ajedrez en un encuentro entre los guardianes energéticos del universo ORBI. Los combatientes representan las piezas sobre el tablero y cobran vida durante los duelos: atacan, bloquean, esquivan y contraatacan con su propia identidad elemental. La presentación cinematográfica acompaña la jugada sin modificar las reglas clásicas del ajedrez. El jugador conserva el control estratégico y puede elegir entre capturas cinematográficas, rápidas o ajedrez puro.",
+      "Explora cinco mundos: GAIA, TERMO, HYDRO, FOTON y QUANTUM. La campaña plantea cinco posiciones independientes con retos de mate, pruebas de guardianes y sellos que se conservan localmente. La Academia ofrece diez ejercicios guiados, desde los primeros movimientos y las capturas hasta el doble ataque, el jaque descubierto y el mate. También puedes jugar en el mismo dispositivo con otra persona o desafiar a oponentes controlados por un motor local, con perfiles de dificultad y sin una puntuación Elo certificada.",
+      "La Arena de guardianes permite explorar los enfrentamientos y comparar las técnicas elementales a velocidad normal o reducida. En la Galería 3D puedes observar los personajes y sus diferentes gestos. La versión de referencia 0.40 incorpora secuencias articuladas, reacciones defensivas, impactos de energía y movimientos propios de cada tipo de pieza. Las capturas reales de esta ficha muestran la portada, una secuencia entre KINETRIX y Null QUANTUM y la primera misión de Academia.",
+      "El tablero dispone de vista táctica y alternativa 2D cuando WebGL no está disponible; la Arena y las escenas tridimensionales requieren WebGL 2. Las partidas, preferencias y progreso se almacenan en el navegador. Esta beta web permanece en desarrollo activo, por lo que las animaciones, el equilibrio y la compatibilidad continúan evolucionando. No se anuncia un modo multijugador en línea ni una fecha de lanzamiento definitivo."
     ],
-    features: ["Academia de siete misiones", "Partida local", "Dos niveles de IA", "Tablero 3D y alternativa 2D"],
-    image: "/assets/games/orbi-nexus-chess.webp", imageAlt: "Imagen de ORBI Nexus Chess", socialImage: "/assets/games/social/orbi-nexus-chess.jpg",
-    accent: "violet", platforms: ["Web (prototipo)"], audience: "Jugadores de ajedrez y aprendizaje", adsAllowed: false,
+    features: ["Capturas cinematográficas con guardianes 3D", "Arena y Galería 3D", "Cinco mundos y campaña", "Diez misiones de Academia", "Duelo local e IA con perfiles de dificultad", "Vista táctica, alternativa 2D y guardado local"],
+    image: "/assets/games/orbi-nexus-chess.webp", imageAlt: "KINETRIX y Null QUANTUM en la portada real de Nexus Chess v0.40", socialImage: "/assets/games/social/orbi-nexus-chess.jpg",
+    accent: "violet", playUrl: "https://orbi-nexus-chess.vercel.app/", platforms: ["Web"], audience: "Jugadores de ajedrez, estrategia y aprendizaje", adsAllowed: false,
     gallery: [
-  {
-    "src": "/assets/games/gallery/chess-home.webp",
-    "alt": "Tablero 3D de ajedrez Nexus Chess con piezas energéticas",
-    "caption": "Tablero del prototipo"
-  },
-  {
-    "src": "/assets/games/gallery/chess-academy.webp",
-    "alt": "Primera misión de la Academia ORBI en el tablero de ajedrez",
-    "caption": "Academia · misión 1 de 7"
-  }
-],
-    howTo: [{ title: "Conoce el tablero", text: "Familiarízate con el movimiento de las piezas y las posiciones antes de empezar." }, { title: "Practica en la academia", text: "El prototipo contempla siete misiones para practicar decisiones de ajedrez." }, { title: "Piensa antes de mover", text: "La propuesta incluye partidas locales y contra dos niveles de IA para practicar estrategia." }],
-    faq: [{ question: "¿Está disponible al público?", answer: "ORBI Nexus Chess permanece en desarrollo. Esta ficha no ofrece un enlace de juego ni fecha de lanzamiento." }, { question: "¿Qué modos contempla?", answer: "Academia de siete misiones, partida local y enfrentamientos contra dos niveles de IA." }, { question: "¿Qué tipo de juego es?", answer: "Una experiencia de ajedrez con una identidad visual del multiverso ORBI." }]
+      { src: "/assets/games/gallery/chess-v040-home.webp", alt: "Portada de Nexus Chess con KINETRIX y Null QUANTUM", caption: "Portada · guardianes 3D" },
+      { src: "/assets/games/gallery/chess-v040-duel.webp", alt: "KINETRIX salta para atacar a Null QUANTUM durante una captura cinematográfica", caption: "Captura cinematográfica · Talón meteórico" },
+      { src: "/assets/games/gallery/chess-v040-academy.webp", alt: "Tablero del mundo QUANTUM con la primera de diez misiones de Academia", caption: "Academia · misión 1 de 10" }
+    ],
+    mediaNote: "Capturas reales de la versión web 0.40, obtenidas el 1 de enero de 2027. La beta sigue evolucionando.",
+    howTo: [{ title: "Elige tu experiencia", text: "Entra en una partida, la campaña de cinco mundos, la Academia o la Arena de guardianes." }, { title: "Piensa antes de mover", text: "Aplica las reglas clásicas; utiliza la guía, las pistas y la vista táctica si necesitas apoyo." }, { title: "Despierta a los guardianes", text: "Selecciona capturas cinematográficas para disfrutar los duelos o cambia a rápidas o ajedrez puro para concentrarte en la partida." }],
+    faq: [{ question: "¿Puedo jugar ahora?", answer: "Sí. La beta web está disponible mediante el enlace oficial de esta ficha y sigue recibiendo mejoras." }, { question: "¿Los combates cambian las reglas?", answer: "No. Las capturas y los duelos representan las jugadas legales; las reglas del ajedrez permanecen intactas." }, { question: "¿Cuántos mundos y ejercicios incluye?", answer: "La versión 0.40 cuenta con cinco mundos de campaña y diez ejercicios guiados de Academia." }, { question: "¿Dónde se guarda mi progreso?", answer: "En el navegador del dispositivo. Borrar los datos del juego puede eliminar las partidas y el progreso locales." }]
   }
 ];
 export const gamePath = (game: Game) => "/juegos/" + game.slug;

@@ -54,7 +54,7 @@ try{
    await page.getByRole("button",{name:"Cerrar reproductor"}).click();assert.equal(await audio.count(),0);
  }
  console.log("PASS all three audio samples user-controlled; video on demand");
- await page.goto(base+"/juegos",{waitUntil:"networkidle"});for(let i=0;i<4;i++){await page.locator(".world-select").nth(i).click();assert.equal(await page.locator(".world-select[aria-pressed=true]").count(),1);assert.equal(await page.locator("#world-selection a[href^='https:']").count(),i===0?0:1);}
+ await page.goto(base+"/juegos",{waitUntil:"networkidle"});assert.equal(await page.locator(".world-select").count(),5);assert.match(await page.locator(".world-select[aria-pressed=true]").innerText(),/Nexus Chess/);for(let i=0;i<5;i++){await page.locator(".world-select").nth(i).click();assert.equal(await page.locator(".world-select[aria-pressed=true]").count(),1);assert.equal(await page.locator("#world-selection a[href^='https:']").count(),i===0?0:1);}
  const gameSlugs=["orbi-dash","orbi-energy-swarm","orbi-nexus-serpent","orbi-blocks-kids","orbi-nexus-chess"];
  for(const slug of gameSlugs){
    await page.goto(base+"/juegos/"+slug,{waitUntil:"networkidle"});const first=page.locator(".game-gallery a").first();await first.click();

@@ -5,7 +5,7 @@
 .orbi-premium .orbi-megamenu a {min-height:82px;padding:7px;gap:11px;border:1px solid transparent}
 .orbi-premium .orbi-megamenu a:hover,.orbi-premium .orbi-megamenu a[aria-current="page"] {border-color:color-mix(in srgb,var(--accent),transparent 55%);color:var(--accent);background:#132037}
 .orbi-premium .cinema-menu-art {position:relative;width:76px;aspect-ratio:1.17;flex:none;overflow:hidden;border-radius:6px;border:1px solid #63768a55}
-.orbi-premium .cinema-menu-art .orbi-game-art-grid {position:absolute;inset:0;display:grid;gap:1px;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.orbi-premium .cinema-menu-art .orbi-game-art-grid {position:absolute;inset:0;display:grid;gap:1px;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
 .orbi-premium .cinema-menu-art .orbi-game-art-grid img {width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
 .orbi-premium .orbi-megamenu a>svg {flex:none;color:var(--accent)}
 .orbi-cinema {position:relative;isolation:isolate;scroll-margin-top:90px;background:radial-gradient(ellipse at 25% 40%,#14243c 0%,#0a1222 40%,#060a16 76%)}
@@ -123,7 +123,7 @@
 .atlas-stop{display:grid;grid-template-columns:100px minmax(0,1fr) auto;min-height:126px;align-items:center;gap:15px;padding:12px;position:relative;border:1px solid #34445e;border-left:3px solid #34445e;border-radius:12px;background:linear-gradient(120deg,#122138,#0a1324);transition:border-color .2s,background .2s,transform .2s;isolation:isolate}
 .atlas-stop[data-active=true],.atlas-stop:hover,.atlas-stop:focus-visible{border-color:color-mix(in srgb,var(--accent),#34445e 45%);border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#0c182b)}
 .atlas-stop-art{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px;border:1px solid #47617d70}
-.atlas-stop-art .orbi-game-art-grid,.atlas-stage-art .orbi-game-art-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}
+.atlas-stop-art .orbi-game-art-grid,.atlas-stage-art .orbi-game-art-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px}
 .atlas-stop-art .orbi-game-art-grid img,.atlas-stage-art .orbi-game-art-grid img{width:100%;height:100%;object-fit:cover;min-height:0;min-width:0}
 .atlas-stop-copy{min-width:0;display:grid;gap:7px}
 .atlas-stop-copy h3{font-size:clamp(17px,1.5vw,21px);font-weight:750;line-height:1.18}

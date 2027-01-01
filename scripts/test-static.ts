@@ -158,7 +158,10 @@ try {
   const showroom = await (await fetch(base+"/showroom")).text();
   assert.equal(new Set(showroomEntries.map(e=>e.id)).size,showroomEntries.length);
   assert.equal(showroomKnowledge.length,showroomEntries.length);
-  assert.equal(findShowroomEntries("games","beta").length,3);
+  assert.equal(findShowroomEntries("games","beta").length,4);
+  assert.ok(findShowroomEntries("games","ajedrez beta").some(e=>e.id==="orbi-nexus-chess"&&e.action?.href==="https://orbi-nexus-chess.vercel.app/"));
+  assert.ok(catalog.includes("Cinco mundos de ORBI"));
+  for(const g of games) for(const width of [360,680]) assert.ok((await stat("dist"+g.image.replace(/\.webp$/, "-"+width+".webp"))).size>1000);
   assert.ok(findShowroomEntries("all","fotovoltaico").some(e=>e.id==="orbi-pvmetrics-ia"));
   assert.ok(home.includes('href="/showroom"')&&showroom.includes("Digital "));
   for(const entry of showroomEntries){

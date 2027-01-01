@@ -14,7 +14,7 @@ for (const path of pages) {
   assert.doesNotMatch(policy, /huggingface\.co/, path);
   assert.ok((await response.text()).includes('rel="canonical" href="' + origin + path + '"'), path);
 }
-for (const path of ["/juegos/orbi-blocks-kids/","/climate-recovery/"]) {
+for (const path of ["/juegos/orbi-blocks-kids/","/juegos/orbi-nexus-chess/","/climate-recovery/"]) {
   const response = await get(path);
   assert.equal(response.status, 200);
   assert.doesNotMatch(response.headers.get("Content-Security-Policy"), /wasm-unsafe-eval|huggingface\.co/);
@@ -37,6 +37,9 @@ async function api(body, status=200, headers={"Content-Type":"application/json"}
   return response.json();
 }
 assert.ok((await api(JSON.stringify({question:"¿Qué divisiones tiene ORBI?"}))).answer);
+const chess=await api(JSON.stringify({question:"¿Puedo jugar Nexus Chess?"}));
+assert.match(chess.answer,/Nexus Chess|Ajedrez del universo ORBI/);
+assert.ok(chess.suggestedActions.some(a=>a.href==="https://orbi-nexus-chess.vercel.app/"));
 assert.equal((await api(JSON.stringify({question:"Busca en internet las noticias actuales"}))).status,"needs_connector");
 await api('{"question":"x"}',403,{"Content-Type":"application/json",Origin:"https://example.com"});
 await api('{"question":""}',400);

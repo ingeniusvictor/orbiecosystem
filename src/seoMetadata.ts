@@ -1,6 +1,6 @@
 import type { ClimateLocale } from "./content/competition";
 
-import { SITE_URL as siteUrl, SITE_NAME, PVMETRICS_PATH } from "./content/site";
+import { SITE_URL as siteUrl, SITE_NAME, PVMETRICS_PATH, canonicalUrlFor } from "./content/site";
 import { getRoute, routes } from "./content/routes";
 import { games, gamePath } from "./content/games";
 import { channels } from "./content/contact";
@@ -124,16 +124,16 @@ const routeMetadata = {
       lang: "es",
       title: "ORBI PVMetrics IA | Inteligencia para la recuperación climática",
       description: "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar el mantenimiento y verificar la energía limpia recuperada.",
-      canonical: `${siteUrl}/climate-recovery`,
+      canonical: canonicalUrlFor("/climate-recovery"),
       ...createSocialMetadata({
         title: "ORBI PVMetrics IA | Inteligencia para la recuperación climática",
         description: "IA explicable para identificar pérdidas fotovoltaicas recuperables, priorizar el mantenimiento y verificar la energía limpia recuperada.",
-        url: `${siteUrl}/climate-recovery`,
+        url: canonicalUrlFor("/climate-recovery"),
       }),
       alternates: [
-        { hreflang: "es", href: `${siteUrl}/climate-recovery` },
-        { hreflang: "en", href: `${siteUrl}/climate-recovery/en` },
-        { hreflang: "x-default", href: `${siteUrl}/climate-recovery` },
+        { hreflang: "es", href: canonicalUrlFor("/climate-recovery") },
+        { hreflang: "en", href: canonicalUrlFor("/climate-recovery/en") },
+        { hreflang: "x-default", href: canonicalUrlFor("/climate-recovery") },
       ],
       structuredData: [PVMetricsSoftwareApplication],
       socialImageStatus,
@@ -142,16 +142,16 @@ const routeMetadata = {
       lang: "en",
       title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
       description: climateDescription,
-      canonical: `${siteUrl}/climate-recovery/en`,
+      canonical: canonicalUrlFor("/climate-recovery/en"),
       ...createSocialMetadata({
         title: "ORBI PVMetrics IA | Climate Recovery Intelligence",
         description: climateDescription,
-        url: `${siteUrl}/climate-recovery/en`,
+        url: canonicalUrlFor("/climate-recovery/en"),
       }),
       alternates: [
-        { hreflang: "es", href: `${siteUrl}/climate-recovery` },
-        { hreflang: "en", href: `${siteUrl}/climate-recovery/en` },
-        { hreflang: "x-default", href: `${siteUrl}/climate-recovery` },
+        { hreflang: "es", href: canonicalUrlFor("/climate-recovery") },
+        { hreflang: "en", href: canonicalUrlFor("/climate-recovery/en") },
+        { hreflang: "x-default", href: canonicalUrlFor("/climate-recovery") },
       ],
       structuredData: [PVMetricsSoftwareApplication],
       socialImageStatus,
@@ -162,12 +162,12 @@ const routeMetadata = {
     title: "ORBI PVMetrics IA | Technical Product Profile",
     description:
       "Ficha tecnica publica de ORBI PVMetrics IA para evaluacion tecnica, limites de IA y relacion con Climate Recovery Edition.",
-    canonical: `${siteUrl}${PVMETRICS_PATH}`,
+    canonical: canonicalUrlFor(PVMETRICS_PATH),
     ...createSocialMetadata({
       title: "ORBI PVMetrics IA | Technical Product Profile",
       description:
         "Ficha tecnica publica de ORBI PVMetrics IA para evaluacion tecnica, limites de IA y relacion con Climate Recovery Edition.",
-      url: `${siteUrl}${PVMETRICS_PATH}`,
+      url: canonicalUrlFor(PVMETRICS_PATH),
     }),
     structuredData: [
       {
@@ -200,14 +200,14 @@ export function getPathMetadata(path: string): SeoRouteMetadata {
   if (route.path === "/climate-recovery") return getSeoRouteMetadata("climateRecovery", "es");
   if (route.path === "/climate-recovery/en") return getSeoRouteMetadata("climateRecovery", "en");
   if (route.path === PVMETRICS_PATH) return getSeoRouteMetadata("PVMetrics");
-  const url = siteUrl + route.path;
+  const url = canonicalUrlFor(route.path);
   const title = route.title + " | " + siteName;
   const game = games.find(item => gamePath(item) === route.path);
   const structuredData: Record<string, unknown>[] = [{
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: [
       {"@type": "ListItem", position: 1, name: "Inicio", item: siteUrl + "/"},
-      ...(game ? [{"@type": "ListItem", position: 2, name: "Game System", item: siteUrl + "/juegos"}] : []),
+      ...(game ? [{"@type": "ListItem", position: 2, name: "Game System", item: canonicalUrlFor("/juegos")}] : []),
       {"@type": "ListItem", position: game ? 3 : 2, name: route.title, item: url},
     ],
   }];
@@ -221,5 +221,5 @@ export function getPathMetadata(path: string): SeoRouteMetadata {
     ...createSocialMetadata({title, description: route.description, url, ...(game ? { image: siteUrl + game.socialImage } : route.path === "/juegos" ? { image: siteUrl + "/assets/games/social/game-system.jpg" } : {})}),
     structuredData, socialImageStatus};
 }
-export const seoPublicRoutes = routes.filter(route => route.index !== false).map(route => siteUrl + route.path);
+export const seoPublicRoutes = routes.filter(route => route.index !== false).map(route => canonicalUrlFor(route.path));
 export const seoSocialImageStatus = socialImageStatus;

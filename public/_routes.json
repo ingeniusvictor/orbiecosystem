@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": [
+    "/api/foton-chat",
+    "/assets/videos/orbi-intro.mp4",
+    "/assets/videos/orbi-docs-ia.mp4",
+    "/assets/videos/orbi-geo.mp4",
+    "/assets/videos/orbi-chatbox-ia-core.mp4",
+    "/assets/videos/orbi-media-core-ia.mp4",
+    "/assets/divisions/projects/academy-ep007.mp4",
+    "/assets/divisions/audio/sleep-005.mp3",
+    "/assets/divisions/audio/sleep-006.mp3",
+    "/assets/divisions/audio/sleep-009.mp3"
+  ],
+  "exclude": []
+}

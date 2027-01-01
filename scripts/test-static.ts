@@ -8,7 +8,7 @@ import { routes, divisions } from "../src/content/routes";
 import { games, gamePath, labConcepts } from "../src/content/games";
 import { channels, contactTopics } from "../src/content/contact";
 import { showroomEntries, showroomKnowledge, findShowroomEntries } from "../src/content/showroom";
-import { SITE_URL, PVMETRICS_PATH } from "../src/content/site";
+import { SITE_URL, PVMETRICS_PATH, canonicalUrlFor } from "../src/content/site";
 
 // Verify static files through a small test-only HTTP server, no SPA fallback.
 const server = createServer(async (req, res) => {
@@ -34,7 +34,7 @@ try {
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, route.path + " one H1");
     assert.match(html, /<title>[^<]+<\/title>/, route.path);
     assert.match(html, /<p[ >]/, route.path + " paragraphs");
-    assert.ok(html.includes('rel="canonical" href="' + SITE_URL + route.path + '"'), route.path + " canonical");
+    assert.ok(html.includes('rel="canonical" href="' + canonicalUrlFor(route.path) + '"'), route.path + " canonical");
     assert.ok(!html.includes('<div id="root"></div>'), route.path + " SSR content");
     const hrefs = [...html.matchAll(/href="(\/[^"#?]+)"/g)].map(match => match[1]);
     for (const href of hrefs) {

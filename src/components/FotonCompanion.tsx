@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowRight, Box, Compass, MessageCircle, Play, X } from "lucide-react";
 import AnimatedFoton, {type FotonState} from "./AnimatedFoton";
 import type { DivisionRoute } from "../content/routes";
-import FotonGuidedChat from "./FotonGuidedChat";
+const FotonGuidedChat=lazy(()=>import("./FotonGuidedChat"));
 const FotonAmbassador=lazy(()=>import("./FotonAmbassador"));
 
 type GuideContext={id:string;label:string;message:string;href:string;action:string};
@@ -62,7 +62,7 @@ export default function FotonCompanion({division,onPlayVideo}:{division?:Divisio
         <button type="button" aria-pressed={!explore} onClick={()=>setExplore(false)}>Preguntas rápidas</button>
         <button type="button" aria-pressed={explore} onClick={()=>{setExplore(true);setAvatarPhase("greeting");setSignal(v=>v+1);}}>Explorar por interés</button>
       </div>
-      {explore?<Suspense fallback={<p role="status">Preparando el catálogo…</p>}><FotonAmbassador division={division} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/></Suspense>:<FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/>}
+      {explore?<Suspense fallback={<p role="status">Preparando el catálogo…</p>}><FotonAmbassador division={division} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/></Suspense>:<Suspense fallback={<p role="status">Preparando la guía…</p>}><FotonGuidedChat homePrefix={division?"/":""} onNavigate={()=>close(false)} onSelect={()=>{setAvatarPhase("answer");setSignal(v=>v+1);}}/></Suspense>}
       <a className="foton-context-link" href="/foton-lab" onClick={()=>close(false)}>Probar FOTON Local Intelligence <ArrowRight size={16} aria-hidden="true"/></a>
     </aside>}
     <button type="button" ref={launcher} className="foton-guide-launch" aria-label={open?"Minimizar ORBI FOTON":"Abrir ORBI FOTON"} aria-expanded={open} aria-controls={open?"foton-guide-panel":undefined} onClick={()=>open?close():setOpen(true)}>

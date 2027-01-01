@@ -19,7 +19,8 @@
     "test:showroom": "node --import tsx scripts/qa-showroom.mjs",
     "test:foton": "node --import tsx scripts/qa-foton.mjs",
     "test:foton-download": "node --import tsx scripts/qa-foton-download.mjs",
-    "test:foton-ambassador": "node --import tsx scripts/qa-foton-ambassador.mjs"
+    "test:foton-ambassador": "node --import tsx scripts/qa-foton-ambassador.mjs",
+    "test:engagement": "node --import tsx scripts/qa-engagement.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",

@@ -8,6 +8,7 @@ import "./division-experience.css";
 import "./orbi-cinema.css";
 import "./showroom.css";
 import "./foton-lab.css";
+import "./engagement.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing root element");
@@ -24,4 +25,5 @@ void (async () => {
   const app = <StrictMode><Page path={path}/></StrictMode>;
   if (root.hasChildNodes()) hydrateRoot(root, app);
   else createRoot(root).render(app);
+  if (entry !== "competition") void import("./engagement/client").then(({startEngagement})=>startEngagement(path));
 })();

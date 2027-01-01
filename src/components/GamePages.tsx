@@ -5,6 +5,7 @@ import { games, gamePath, labConcepts, type Game } from "../content/games";
 import { GameCollage } from "./DivisionVisual";
 import { divisions } from "../content/routes";
 import { GameWorldSelector, GameGallery } from "./GameExperience";
+import { GameReach, GameReachComparison } from "./EngagementStats";
 import { useArtDepth } from "./DivisionExperience";
 
 function GameStatus({ game }: { game: Game }) {
@@ -40,6 +41,7 @@ export function GameCatalog() {
       <GameWorldSelector games={main}/>
       <a className="orbi-action secondary" style={{marginTop:"18px"}} href="/showroom#games">Explorar juegos en el Showroom <ArrowUpRight size={18} aria-hidden="true"/></a>
     </section>
+    <GameReachComparison/>
     <DivisionScene id="games"/>
     {development.length > 0 && <section className="game-section">
       <div className="game-section-heading"><div><p className="game-genre">En desarrollo</p><h2>El próximo desafío.</h2></div><p>Conoce la dirección del proyecto mientras su experiencia sigue evolucionando.</p></div>
@@ -68,6 +70,7 @@ export function GameDetail({ game }: { game: Game }) {
           {game.playUrl ? <a className="orbi-action primary" href={game.playUrl}>Jugar <ArrowUpRight size={18} aria-hidden="true"/></a> : <a href="#como-jugar" className="orbi-action primary">{game.status === "En desarrollo" ? "Conocer la propuesta" : "Cómo se juega"} <ArrowRight size={18} aria-hidden="true"/></a>}
           {game.gallery.length > 0 && <a href="#galeria" className="orbi-action secondary">Ver galería</a>}
         </div>
+        <GameReach slug={game.slug}/>
       </div>
       <figure className="game-hero-art"><img src={game.image} alt={game.imageAlt} fetchPriority="high"/><figcaption>{game.imageAlt}</figcaption></figure>
     </header>

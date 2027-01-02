@@ -2,7 +2,7 @@ import { GAME_STATS, metricKeys, playMetric, viewMetric, VISIT, type Counts, typ
 
 // Minimal D1 interface: also exercised using real SQLite in the local QA runtime.
 type Statement = {
-  bind(...values: (string|number)[]): Statement;
+  bind(...values: (string|number|null)[]): Statement;
   all<T>(): Promise<{results: T[]}>;
   run(): Promise<unknown>;
 };

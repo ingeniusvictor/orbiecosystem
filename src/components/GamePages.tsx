@@ -99,6 +99,7 @@ export function GameDetail({ game }: { game: Game }) {
       <div><h2>Para madres, padres y cuidadores</h2><p>Acompaña a los niños durante la exploración digital y elige con ellos los momentos de juego. Blocks Kids no tiene anuncios ni registro y guarda las construcciones en el mismo dispositivo.</p></div>
       <a className="orbi-action secondary" href="/privacidad">Información de privacidad <ArrowRight size={18} aria-hidden="true"/></a>
     </section>}
+    {game.playUrl && <section className="game-section game-parent-note" id="comunidad"><div><h2>{game.slug==="orbi-blocks-kids"?"Canal privado para cuidadores":"Comunidad y opiniones"}</h2><p>{game.slug==="orbi-blocks-kids"?"Las personas adultas pueden compartir sugerencias y reportes en privado.":"Valora tu experiencia, comparte sugerencias o reporta errores."}</p></div><a className="orbi-action secondary" href={"/api/community?game="+game.slug}>Abrir comunidad <ArrowRight size={18} aria-hidden="true"/></a></section>}
     <section id="preguntas" className="game-section game-faq-layout">
       <div><h2>Preguntas frecuentes</h2><p>Conoce la experiencia antes de empezar.</p><a className="game-privacy-link" href="/privacidad">Política de privacidad <ArrowUpRight size={16} aria-hidden="true"/></a></div>
       <div className="game-faq">{game.faq.map(item => <details key={item.question}><summary>{item.question}<ChevronDown size={21} aria-hidden="true"/></summary><p>{item.answer}</p></details>)}</div>

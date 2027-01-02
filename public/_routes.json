@@ -3,6 +3,8 @@
   "include": [
     "/api/foton-chat",
     "/api/engagement",
+    "/api/community",
+    "/api/orbi-analytics",
     "/assets/videos/orbi-intro.mp4",
     "/assets/videos/orbi-docs-ia.mp4",
     "/assets/videos/orbi-geo.mp4",

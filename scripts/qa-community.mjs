@@ -20,10 +20,13 @@ assert.equal((await get("orbi-dash")).status,404);
 assert.match(await (await get(game,"",{ORBI_ENGAGEMENT:db})).text(),/envíos no están habilitados/);
 assert.doesNotMatch(await (await get(game)).text(),/challenges\.cloudflare\.com\/turnstile/);
 assert.match(await (await get(game,"&write=1")).text(),/data-action="orbi_feedback"/);
+assert.equal((await get(game,"&write=1")).headers.get("Referrer-Policy"),"same-origin");
 assert.equal((await post(game,{adult:"no"})).status,400);
 assert.equal((await post(game,{message:"Contactar a test@example.org"})).status,400);
 assert.equal((await post(game,{rating:"6"})).status,400);
 assert.equal((await post(game,{}, {Origin:"https://evil.invalid"})).status,403);
+assert.equal((await post(game,{}, {Origin:"null"})).status,403);
+assert.equal((await post(game,{}, {"Sec-Fetch-Site":"cross-site"})).status,403);
 assert.equal((await post(game,{}, {},bad)).status,403);
 assert.equal((await post(kids)).status,400);
 assert.equal((await post(game,{message:"<script>alert(123)</script> muy bueno"})).status,303);
@@ -39,24 +42,53 @@ const approved=await (await get(game)).text();assert.match(approved,/&lt;script&
 assert.doesNotMatch(await (await get(kids)).text(),/Sugerencia privada de cuidador adulto/);
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM game_feedback WHERE status='approved'").get().n,1);
 assert.equal((await admin("POST",{id:data[0].id,action:"delete"},{Origin:"https://evil.invalid"})).status,403);
+assert.equal((await admin("POST",{id:data[0].id,action:"delete"},{Origin:"null"})).status,403);
+assert.equal((await admin()).headers.get("Referrer-Policy"),"same-origin");
 const report=sqlite.prepare("SELECT id FROM game_feedback WHERE kind='bug'").get();await admin("POST",{id:report.id,action:"review"});assert.equal(sqlite.prepare("SELECT status FROM game_feedback WHERE id=?").get(report.id).status,"reviewed");
 const dashboard=await (await admin()).text();assert.match(dashboard,/ORBI Analytics/);assert.match(dashboard,/Reporte privado sobre el personaje/);assert.match(dashboard,/Sugerencia privada de cuidador adulto/);assert.doesNotMatch(dashboard,new RegExp(key));
 assert.equal((await admin("POST",{id:report.id,action:"delete"})).status,303);assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM game_feedback WHERE id=?").get(report.id).n,0);
 assert.deepEqual(sqlite.prepare("PRAGMA table_info(game_feedback)").all().map(c=>c.name),["id","game","kind","rating","message","created_day","status"]);
 console.log("PASS SQLite: adult consent, private kids and bugs, queue, approval, deletion, XSS escaping, origin, challenge hostname/action, no token/identifiers, auth");
-const server=releaseServer({engagementDB:db,communityEnv:env});await new Promise(r=>server.listen(0,"127.0.0.1",r));
+// The browser regression uses an isolated SQLite DB and a local-only mock verifier; no real challenge or secret is bypassed.
+const localVerifier=async(_url,options)=>{assert.equal(options.body.get("response"),"QA-native-form");return Response.json({success:true,hostname:"127.0.0.1",action:"orbi_feedback"})};
+const server=releaseServer({engagementDB:db,communityEnv:env,communityVerifier:localVerifier});await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const url="http://127.0.0.1:"+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:process.env.ORBI_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-dev-shm-usage","--single-process","--no-zygote"]});
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce",httpCredentials:{username:"orbi",password:key}});
+ await context.route("https://challenges.cloudflare.com/**",route=>route.abort());
  const page=await context.newPage();
  await page.goto(url+"/juegos/orbi-nexus-chess/",{waitUntil:"domcontentloaded"});
  await page.getByRole("link",{name:"Abrir comunidad"}).click();
  await page.waitForURL("**/api/community?game=orbi-nexus-chess");
  assert.match(await page.locator("h1").innerText(),/Comunidad/);
  for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
+ // Native HTML form navigation must preserve Origin. Request-level tests alone missed this.
+ const message="QA native form - synthetic suggestion";
+ await page.getByRole("link",{name:"Compartir una opinión o reportar un error"}).click();
+ await page.getByRole("checkbox",{name:/Confirmo que tengo 18 años/}).check();
+ await page.getByRole("combobox",{name:"Tipo de mensaje"}).selectOption("idea");
+ await page.getByRole("textbox",{name:/Mensaje/}).fill(message);
+ await page.locator("form").evaluate(form=>{const input=document.createElement("input");input.type="hidden";input.name="cf-turnstile-response";input.value="QA-native-form";form.append(input)});
+ const [submission]=await Promise.all([page.waitForResponse(r=>r.request().method()==="POST"&&r.url().includes("/api/community")),page.getByRole("button",{name:"Enviar a moderación"}).click()]);
+ assert.equal(submission.status(),303);
+ assert.equal(await submission.request().headerValue("origin"),url);
+ await page.waitForURL("**/api/community?game=orbi-nexus-chess&sent=1");
+ assert.doesNotMatch(await page.locator("main").innerText(),new RegExp(message));
  await page.goto(url+"/api/orbi-analytics");
  assert.match(await page.locator("h1").innerText(),/ORBI Analytics/);
+ const card=page.locator("article.card").filter({hasText:message});
+ const [approval]=await Promise.all([page.waitForResponse(r=>r.request().method()==="POST"&&r.url().includes("/api/orbi-analytics")),card.getByRole("button",{name:"Aprobar y publicar"}).click()]);
+ assert.equal(approval.status(),303);
+ assert.equal(await approval.request().headerValue("origin"),url);
+ await page.goto(url+"/api/community?game=orbi-nexus-chess");
+ assert.match(await page.locator("main").innerText(),new RegExp(message));
+ await page.goto(url+"/api/orbi-analytics");
+ const [deletion]=await Promise.all([page.waitForResponse(r=>r.request().method()==="POST"&&r.url().includes("/api/orbi-analytics")),card.getByRole("button",{name:"Eliminar definitivamente"}).click()]);
+ assert.equal(deletion.status(),303);
+ await page.goto(url+"/api/community?game=orbi-nexus-chess");
+ assert.doesNotMatch(await page.locator("main").innerText(),new RegExp(message));
+ await page.goto(url+"/api/orbi-analytics");
  for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
- console.log("PASS browser: link to community, actual HTTP authentication, mobile/desktop responsive");
+ console.log("PASS browser: link, HTTP auth, native form Origin, submission, approval, deletion, mobile/desktop responsive");
 }finally{await browser.close();server.close();sqlite.close()}
